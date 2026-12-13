@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+  <defs>
+    <style>
+      .font-sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .font-mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
+    </style>
+    <linearGradient id="headerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C84B31" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.8"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="640" fill="#0b1524"/>
+  <rect x="1" y="1" width="1278" height="638" rx="8" fill="none" stroke="#1e2e45" stroke-width="2"/>
+  <rect x="0" y="0" width="1280" height="4" fill="url(#headerGrad)"/>
+
+  <g transform="translate(60, 48)">
+    <rect x="0" y="0" width="348" height="28" rx="6" fill="#1e1522" stroke="#C84B31" stroke-width="1.2"/>
+    <text x="12" y="18" class="font-mono" font-size="12" font-weight="600" fill="#ff9c83" letter-spacing="0.5px">ANIONIZE-PROTEIN · MOLECULAR MODELLING</text>
+    <text x="1160" y="19" text-anchor="end" class="font-sans" font-size="15" font-weight="500" fill="#94a3b8">Alessandro Calza · University of Bologna</text>
+  </g>
+
+  <text x="60" y="116" class="font-sans" font-size="32" font-weight="700" fill="#ffffff" letter-spacing="-0.5px">anionize-protein</text>
+  <text x="60" y="148" class="font-sans" font-size="16" font-weight="400" fill="#94a3b8">Progressive accessibility-guided protein amine succinylation and parameter export for Amber, OpenMM, and GROMACS</text>
+
+  <rect x="60" y="176" width="1160" height="420" rx="10" fill="#070e18" stroke="#1e2e45" stroke-width="1.5"/>
+
+  <svg x="75" y="196" width="1130" height="380" viewBox="0 0 1600 350" preserveAspectRatio="xMidYMid meet">
+    <title>Progressive protein anionization</title>
+    <desc>A generic folded chain is repeated in three stages as six positively charged amine sites progressively become negatively charged succinyl carboxylates.</desc>
+    <!-- Stage 1: all 6 positive (+) -->
+    <g transform="translate(250 151)">
+      <path d="M-104,-26 C-124,-92 -50,-123 -2,-81 C32,-52 -12,-8 -43,-22 C-90,-43 -95,40 -43,64 C12,89 95,68 83,20 C72,-22 7,-12 9,25 C11,62 95,54 109,-3 C123,-63 79,-109 48,-86" fill="none" stroke="#57d5c2" stroke-width="9" stroke-opacity=".8" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="-106" cy="-27" r="18" fill="#7cafff"/><path d="M-113.74 -27 H-98.26 M-106 -34.74 V-19.26" stroke="#142633" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="-50" cy="-99" r="18" fill="#7cafff"/><path d="M-57.74 -99 H-42.26 M-50 -106.74 V-91.26" stroke="#142633" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="-38" cy="-22" r="18" fill="#7cafff"/><path d="M-45.74 -22 H-30.26 M-38 -29.74 V-14.26" stroke="#142633" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="-43" cy="64" r="18" fill="#7cafff"/><path d="M-50.74 64 H-35.26 M-43 56.26 V71.74" stroke="#142633" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="83" cy="20" r="18" fill="#7cafff"/><path d="M75.26 20 H90.74 M83 12.26 V27.74" stroke="#142633" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="49" cy="-86" r="18" fill="#7cafff"/><path d="M41.26 -86 H56.74 M49 -93.74 V-78.26" stroke="#142633" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <!-- Stage 2: 3 negative (-), 3 positive (+) -->
+    <g transform="translate(800 151)">
+      <path d="M-104,-26 C-124,-92 -50,-123 -2,-81 C32,-52 -12,-8 -43,-22 C-90,-43 -95,40 -43,64 C12,89 95,68 83,20 C72,-22 7,-12 9,25 C11,62 95,54 109,-3 C123,-63 79,-109 48,-86" fill="none" stroke="#57d5c2" stroke-width="9" stroke-opacity=".8" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="-106" cy="-27" r="18" fill="#ff9c83"/><path d="M-113.74 -27 H-98.26" stroke="#142633" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="-50" cy="-99" r="18" fill="#ff9c83"/><path d="M-57.74 -99 H-42.26" stroke="#142633" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="-38" cy="-22" r="18" fill="#ff9c83"/><path d="M-45.74 -22 H-30.26" stroke="#142633" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="-43" cy="64" r="18" fill="#7cafff"/><path d="M-50.74 64 H-35.26 M-43 56.26 V71.74" stroke="#142633" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="83" cy="20" r="18" fill="#7cafff"/><path d="M75.26 20 H90.74 M83 12.26 V27.74" stroke="#142633" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="49" cy="-86" r="18" fill="#7cafff"/><path d="M41.26 -86 H56.74 M49 -93.74 V-78.26" stroke="#142633" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <!-- Stage 3: all 6 negative (-) -->
+    <g transform="translate(1350 151)">
+      <path d="M-104,-26 C-124,-92 -50,-123 -2,-81 C32,-52 -12,-8 -43,-22 C-90,-43 -95,40 -43,64 C12,89 95,68 83,20 C72,-22 7,-12 9,25 C11,62 95,54 109,-3 C123,-63 79,-109 48,-86" fill="none" stroke="#57d5c2" stroke-width="9" stroke-opacity=".8" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="-106" cy="-27" r="18" fill="#ff9c83"/><path d="M-113.74 -27 H-98.26" stroke="#142633" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="-50" cy="-99" r="18" fill="#ff9c83"/><path d="M-57.74 -99 H-42.26" stroke="#142633" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="-38" cy="-22" r="18" fill="#ff9c83"/><path d="M-45.74 -22 H-30.26" stroke="#142633" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="-43" cy="64" r="18" fill="#ff9c83"/><path d="M-50.74 64 H-35.26" stroke="#142633" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="83" cy="20" r="18" fill="#ff9c83"/><path d="M75.26 20 H90.74" stroke="#142633" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="49" cy="-86" r="18" fill="#ff9c83"/><path d="M41.26 -86 H56.74" stroke="#142633" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <path d="M478 151 H572 M559 142 L573 151 L559 160" fill="none" stroke="#57d5c2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1028 151 H1122 M1109 142 L1123 151 L1109 160" fill="none" stroke="#57d5c2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="800" y="328" text-anchor="middle" class="font-sans" font-size="26" font-weight="400" fill="#d3e8ec">R–NH₃⁺   →   R–NH–C(=O)–CH₂–CH₂–COO⁻</text>
+  </svg>
+
+  <circle cx="68" cy="616" r="3" fill="#ff9c83"/>
+  <text x="80" y="620" class="font-sans" font-size="14" font-weight="500" fill="#94a3b8">github.com/CalzaAlessandro/anionize-protein</text>
+  <text x="1220" y="620" text-anchor="end" class="font-mono" font-size="12" fill="#475569">1280 × 640</text>
+</svg>

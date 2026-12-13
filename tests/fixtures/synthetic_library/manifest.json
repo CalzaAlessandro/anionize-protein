@@ -1,0 +1,373 @@
+{
+  "schema": 1,
+  "forcefield": "ff14SB-compatible",
+  "fixed_introduced_carboxylate": true,
+  "synthetic_test_library": true,
+  "templates": [
+    {
+      "name": "LSU",
+      "parent": "LYS",
+      "context": "internal",
+      "modified_groups": [
+        "side"
+      ],
+      "formal_charge": -1,
+      "source_unit": "LYS",
+      "disulfide": false,
+      "status": "validated",
+      "library_sha256": "de02d55343a4a3c2ede1df6c4b62aa21d8a212c060033e8b0b851c3fa18a51d1"
+    },
+    {
+      "name": "LSN",
+      "parent": "LYS",
+      "context": "n_terminal",
+      "modified_groups": [
+        "side"
+      ],
+      "formal_charge": 0,
+      "source_unit": "NLYS",
+      "disulfide": false,
+      "status": "validated",
+      "library_sha256": "2a60dbbe3e6cbb0ce0019b79975c72869799c5ec5be8ec58e1482f3dcb6788ab"
+    },
+    {
+      "name": "LSC",
+      "parent": "LYS",
+      "context": "c_terminal",
+      "modified_groups": [
+        "side"
+      ],
+      "formal_charge": -2,
+      "source_unit": "CLYS",
+      "disulfide": false,
+      "status": "validated",
+      "library_sha256": "4a7896989208944d0227ca47e25e321ff9598591437cb4299a6def21988301a7"
+    },
+    {
+      "name": "LYZ",
+      "parent": "LYS",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": 0,
+      "source_unit": "NLYS",
+      "disulfide": false,
+      "status": "validated",
+      "library_sha256": "687d4df999583dedb9b5a7864ffeb23b850db76a633992d7c9b11ba9f5e3ccf3"
+    },
+    {
+      "name": "LSB",
+      "parent": "LYS",
+      "context": "n_terminal",
+      "modified_groups": [
+        "side",
+        "terminal"
+      ],
+      "formal_charge": -2,
+      "source_unit": "NLYS",
+      "disulfide": false,
+      "status": "validated",
+      "library_sha256": "e132e3cce640a4b71db67ae99c93a912ee6007f0008a23b03322c7f42fdec417"
+    },
+    {
+      "name": "ALZ",
+      "parent": "ALA",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NALA",
+      "disulfide": false,
+      "status": "validated",
+      "library_sha256": "d815dd5bbabe4bde8ccae189ab7fef9e9979b60279807eccfba9afa707ae181f"
+    },
+    {
+      "name": "ARZ",
+      "parent": "ARG",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": 0,
+      "source_unit": "NARG",
+      "disulfide": false,
+      "status": "validated",
+      "library_sha256": "87b65696ee72b8226520cda9c59f44c970e9f67f9c36be19ed84bfbe977c5e8d"
+    },
+    {
+      "name": "ANZ",
+      "parent": "ASN",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NASN",
+      "disulfide": false,
+      "status": "validated",
+      "library_sha256": "cec025e1625d63ca7ae01248bd6cf16b69c2f68c87ba85ded554d578029cfced"
+    },
+    {
+      "name": "ASZ",
+      "parent": "ASP",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -2,
+      "source_unit": "NASP",
+      "disulfide": false,
+      "status": "validated",
+      "library_sha256": "3d0dd8ce507722abb44f9ff7fa50c0e35337dd99e4adf471b3b35cfcd3d9589b"
+    },
+    {
+      "name": "CYZ",
+      "parent": "CYS",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NCYS",
+      "disulfide": false,
+      "status": "validated",
+      "library_sha256": "5a180491954444af0e44482545569c3e1a9d812eecd6c7bc87513a82f220af6a"
+    },
+    {
+      "name": "GNZ",
+      "parent": "GLN",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NGLN",
+      "disulfide": false,
+      "status": "validated",
+      "library_sha256": "cbadc55e0f78f156b4525d14779fdb13aa5a842a60f2c2d9099f691eb6fe2969"
+    },
+    {
+      "name": "GLZ",
+      "parent": "GLU",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -2,
+      "source_unit": "NGLU",
+      "disulfide": false,
+      "status": "validated",
+      "library_sha256": "d924713dae0b63d940db934ad408e46f61fc1e348038492fc31d149a9dd94533"
+    },
+    {
+      "name": "GYZ",
+      "parent": "GLY",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NGLY",
+      "disulfide": false,
+      "status": "validated",
+      "library_sha256": "36db75e550469fe2a79853c30e0865b4149ba36a347bfc8b68bb37306650ab10"
+    },
+    {
+      "name": "HEZ",
+      "parent": "HIE",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NHIE",
+      "disulfide": false,
+      "status": "validated",
+      "library_sha256": "360fe4f48725f9760441f3efbd039d6e5176fa97cf4424ef52e2880d1daebc66"
+    },
+    {
+      "name": "ILZ",
+      "parent": "ILE",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NILE",
+      "disulfide": false,
+      "status": "validated",
+      "library_sha256": "db5bb62c67a5e636c434328d92bca4a026faef630de8d32922e7c424d6cd2b26"
+    },
+    {
+      "name": "LEZ",
+      "parent": "LEU",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NLEU",
+      "disulfide": false,
+      "status": "validated",
+      "library_sha256": "e4f5371fc9eb7165277b98c84a015af95c1e7c388bd29567114cc7ae79b3c991"
+    },
+    {
+      "name": "MTZ",
+      "parent": "MET",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NMET",
+      "disulfide": false,
+      "status": "validated",
+      "library_sha256": "c03f09de515cff841fc1d824c92e468404e66a15aeec1166c70d97848590b3e7"
+    },
+    {
+      "name": "PHZ",
+      "parent": "PHE",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NPHE",
+      "disulfide": false,
+      "status": "validated",
+      "library_sha256": "8a5632a908f380e0a5a6b715b1fce88437cab413db424ae1ac8172ab9e056df1"
+    },
+    {
+      "name": "PRZ",
+      "parent": "PRO",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NPRO",
+      "disulfide": false,
+      "status": "validated",
+      "library_sha256": "04a857269dc7b0e6017b8e64b466e4396c5f62707e5aa014b4edfd67236bf1d9"
+    },
+    {
+      "name": "SEZ",
+      "parent": "SER",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NSER",
+      "disulfide": false,
+      "status": "validated",
+      "library_sha256": "08304a1aede6fcaab2dea39825177493adf2e49de2853831bb6bc41c7eefd26d"
+    },
+    {
+      "name": "THZ",
+      "parent": "THR",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NTHR",
+      "disulfide": false,
+      "status": "validated",
+      "library_sha256": "3cea371b489f1f15909796ed91d55865dea31c1c8dd3aa536ca47d13f1e576ec"
+    },
+    {
+      "name": "TRZ",
+      "parent": "TRP",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NTRP",
+      "disulfide": false,
+      "status": "validated",
+      "library_sha256": "d82632329524cfe6643f35a05d3465d0ee4043987a2e3b80267e7ad0ccdf507b"
+    },
+    {
+      "name": "TYZ",
+      "parent": "TYR",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NTYR",
+      "disulfide": false,
+      "status": "validated",
+      "library_sha256": "a4067a09c4c5d6d0a6df2430d06e22133c4026503be27bbfdd093f513e3b99ef"
+    },
+    {
+      "name": "VAZ",
+      "parent": "VAL",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NVAL",
+      "disulfide": false,
+      "status": "validated",
+      "library_sha256": "01f481444fb6498ce18ccf64df737e5249aa28a7b41f2a60c1badc96b98d8455"
+    },
+    {
+      "name": "HDZ",
+      "parent": "HID",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NHID",
+      "disulfide": false,
+      "status": "validated",
+      "library_sha256": "82d3c5c6dac722f6aa5f12b4c45eed0b4a55d187bd0d11fb33775750df118f11"
+    },
+    {
+      "name": "HPZ",
+      "parent": "HIP",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": 0,
+      "source_unit": "NHIP",
+      "disulfide": false,
+      "status": "validated",
+      "library_sha256": "4b5d4afa8167958751b1ac6dc610823e89bc578239b575e6f1f265513b5bbd86"
+    },
+    {
+      "name": "CXZ",
+      "parent": "CYX",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NCYX",
+      "disulfide": true,
+      "status": "validated",
+      "library_sha256": "73f96a027206dda0dcec4ab3da92c20f2405be52a298f0f35dfc19c7b57f22e6"
+    },
+    {
+      "name": "CMZ",
+      "parent": "CYM",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -2,
+      "source_unit": "NCYM",
+      "disulfide": false,
+      "status": "validated",
+      "library_sha256": "5e9eaf93d378d43a7ab60fb2a768b3c41ac10656294ed826d77f424e4263f11e"
+    }
+  ]
+}

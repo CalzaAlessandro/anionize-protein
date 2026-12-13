@@ -1,0 +1,344 @@
+{
+  "schema": 1,
+  "forcefield": "ff14SB-compatible",
+  "fixed_introduced_carboxylate": true,
+  "templates": [
+    {
+      "name": "LSU",
+      "parent": "LYS",
+      "context": "internal",
+      "modified_groups": [
+        "side"
+      ],
+      "formal_charge": -1,
+      "source_unit": "LYS",
+      "disulfide": false,
+      "status": "awaiting_QM_RESP_validation"
+    },
+    {
+      "name": "LSN",
+      "parent": "LYS",
+      "context": "n_terminal",
+      "modified_groups": [
+        "side"
+      ],
+      "formal_charge": 0,
+      "source_unit": "NLYS",
+      "disulfide": false,
+      "status": "awaiting_QM_RESP_validation"
+    },
+    {
+      "name": "LSC",
+      "parent": "LYS",
+      "context": "c_terminal",
+      "modified_groups": [
+        "side"
+      ],
+      "formal_charge": -2,
+      "source_unit": "CLYS",
+      "disulfide": false,
+      "status": "awaiting_QM_RESP_validation"
+    },
+    {
+      "name": "LYZ",
+      "parent": "LYS",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": 0,
+      "source_unit": "NLYS",
+      "disulfide": false,
+      "status": "awaiting_QM_RESP_validation"
+    },
+    {
+      "name": "LSB",
+      "parent": "LYS",
+      "context": "n_terminal",
+      "modified_groups": [
+        "side",
+        "terminal"
+      ],
+      "formal_charge": -2,
+      "source_unit": "NLYS",
+      "disulfide": false,
+      "status": "awaiting_QM_RESP_validation"
+    },
+    {
+      "name": "ALZ",
+      "parent": "ALA",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NALA",
+      "disulfide": false,
+      "status": "awaiting_QM_RESP_validation"
+    },
+    {
+      "name": "ARZ",
+      "parent": "ARG",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": 0,
+      "source_unit": "NARG",
+      "disulfide": false,
+      "status": "awaiting_QM_RESP_validation"
+    },
+    {
+      "name": "ANZ",
+      "parent": "ASN",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NASN",
+      "disulfide": false,
+      "status": "awaiting_QM_RESP_validation"
+    },
+    {
+      "name": "ASZ",
+      "parent": "ASP",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -2,
+      "source_unit": "NASP",
+      "disulfide": false,
+      "status": "awaiting_QM_RESP_validation"
+    },
+    {
+      "name": "CYZ",
+      "parent": "CYS",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NCYS",
+      "disulfide": false,
+      "status": "awaiting_QM_RESP_validation"
+    },
+    {
+      "name": "GNZ",
+      "parent": "GLN",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NGLN",
+      "disulfide": false,
+      "status": "awaiting_QM_RESP_validation"
+    },
+    {
+      "name": "GLZ",
+      "parent": "GLU",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -2,
+      "source_unit": "NGLU",
+      "disulfide": false,
+      "status": "awaiting_QM_RESP_validation"
+    },
+    {
+      "name": "GYZ",
+      "parent": "GLY",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NGLY",
+      "disulfide": false,
+      "status": "awaiting_QM_RESP_validation"
+    },
+    {
+      "name": "HEZ",
+      "parent": "HIE",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NHIE",
+      "disulfide": false,
+      "status": "awaiting_QM_RESP_validation"
+    },
+    {
+      "name": "ILZ",
+      "parent": "ILE",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NILE",
+      "disulfide": false,
+      "status": "awaiting_QM_RESP_validation"
+    },
+    {
+      "name": "LEZ",
+      "parent": "LEU",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NLEU",
+      "disulfide": false,
+      "status": "awaiting_QM_RESP_validation"
+    },
+    {
+      "name": "MTZ",
+      "parent": "MET",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NMET",
+      "disulfide": false,
+      "status": "awaiting_QM_RESP_validation"
+    },
+    {
+      "name": "PHZ",
+      "parent": "PHE",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NPHE",
+      "disulfide": false,
+      "status": "awaiting_QM_RESP_validation"
+    },
+    {
+      "name": "PRZ",
+      "parent": "PRO",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NPRO",
+      "disulfide": false,
+      "status": "awaiting_QM_RESP_validation"
+    },
+    {
+      "name": "SEZ",
+      "parent": "SER",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NSER",
+      "disulfide": false,
+      "status": "awaiting_QM_RESP_validation"
+    },
+    {
+      "name": "THZ",
+      "parent": "THR",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NTHR",
+      "disulfide": false,
+      "status": "awaiting_QM_RESP_validation"
+    },
+    {
+      "name": "TRZ",
+      "parent": "TRP",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NTRP",
+      "disulfide": false,
+      "status": "awaiting_QM_RESP_validation"
+    },
+    {
+      "name": "TYZ",
+      "parent": "TYR",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NTYR",
+      "disulfide": false,
+      "status": "awaiting_QM_RESP_validation"
+    },
+    {
+      "name": "VAZ",
+      "parent": "VAL",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NVAL",
+      "disulfide": false,
+      "status": "awaiting_QM_RESP_validation"
+    },
+    {
+      "name": "HDZ",
+      "parent": "HID",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NHID",
+      "disulfide": false,
+      "status": "awaiting_QM_RESP_validation"
+    },
+    {
+      "name": "HPZ",
+      "parent": "HIP",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": 0,
+      "source_unit": "NHIP",
+      "disulfide": false,
+      "status": "awaiting_QM_RESP_validation"
+    },
+    {
+      "name": "CXZ",
+      "parent": "CYX",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -1,
+      "source_unit": "NCYX",
+      "disulfide": true,
+      "status": "awaiting_QM_RESP_validation"
+    },
+    {
+      "name": "CMZ",
+      "parent": "CYM",
+      "context": "n_terminal",
+      "modified_groups": [
+        "terminal"
+      ],
+      "formal_charge": -2,
+      "source_unit": "NCYM",
+      "disulfide": false,
+      "status": "awaiting_QM_RESP_validation"
+    }
+  ]
+}

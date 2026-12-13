@@ -1,0 +1,11 @@
+PDB preparation: PASS
+PDBFixer: 1.12.0
+Source SHA256: 6ac75a2bd12dd144c0910f0ce7a2148bd200106de545cf6377932fbc3bb5ccca
+Residues: 3; added heavy atoms: 1
+Supplied heavy-atom coordinates and residue identifiers are preserved.
+Missing loops/residues, alternate conformers and nonstandard chemistry are not rebuilt.
+No histidine H changes. The anionization workflow adds H and checks protonation with PROPKA.
+Other native side-chain and terminal states remain supplied; the workflow checks them after minimization.
+Coordinate/SEQRES checks do not establish completeness against an external reference sequence.
+Added atoms require the subsequent force-field minimization before structural interpretation.
+ADDED: (blank):1 LYS CA

@@ -1,0 +1,141 @@
+!!index array str
+ "GYZ"
+!entry.GYZ.unit.atoms table  str name  str type  int typex  int resx  int flags  int seq  int elmnt  dbl chg
+ "N" "N" 0 1 131072 1 7 -0.432106
+ "H1" "H" 0 1 131072 2 1 0.255494
+ "CA" "CX" 0 1 131072 3 6 -0.026406
+ "HA2" "H1" 0 1 131072 4 1 0.073094
+ "HA3" "H1" 0 1 131072 5 1 0.073094
+ "C" "C" 0 1 131072 6 6 0.599894
+ "O" "O" 0 1 131072 7 8 -0.588606
+ "T1" "C" 0 1 131072 8 6 0.580894
+ "T2" "O" 0 1 131072 9 8 -0.584306
+ "T3" "CT" 0 1 131072 10 6 -0.016406
+ "T4" "CT" 0 1 131072 11 6 -0.016406
+ "T5" "C" 0 1 131072 12 6 0.782994
+ "T6" "O2" 0 1 131072 13 8 -0.817806
+ "T7" "O2" 0 1 131072 14 8 -0.817806
+ "HT31" "HC" 0 1 131072 15 1 -0.016406
+ "HT32" "HC" 0 1 131072 16 1 -0.016406
+ "HT41" "HC" 0 1 131072 17 1 -0.016406
+ "HT42" "HC" 0 1 131072 18 1 -0.016406
+!entry.GYZ.unit.atomspertinfo table  str pname  str ptype  int ptypex  int pelmnt  dbl pchg
+ "N" "N" 0 -1 0.0
+ "H1" "H" 0 -1 0.0
+ "CA" "CX" 0 -1 0.0
+ "HA2" "H1" 0 -1 0.0
+ "HA3" "H1" 0 -1 0.0
+ "C" "C" 0 -1 0.0
+ "O" "O" 0 -1 0.0
+ "T1" "C" 0 -1 0.0
+ "T2" "O" 0 -1 0.0
+ "T3" "CT" 0 -1 0.0
+ "T4" "CT" 0 -1 0.0
+ "T5" "C" 0 -1 0.0
+ "T6" "O2" 0 -1 0.0
+ "T7" "O2" 0 -1 0.0
+ "HT31" "HC" 0 -1 0.0
+ "HT32" "HC" 0 -1 0.0
+ "HT41" "HC" 0 -1 0.0
+ "HT42" "HC" 0 -1 0.0
+!entry.GYZ.unit.boundbox array dbl
+ -1.000000
+ 0.0
+ 0.0
+ 0.0
+ 0.0
+!entry.GYZ.unit.childsequence single int
+ 2
+!entry.GYZ.unit.connect array int
+ 0
+ 6
+!entry.GYZ.unit.connectivity table  int atom1x  int atom2x  int flags
+ 1 2 1
+ 1 3 1
+ 1 8 1
+ 3 4 1
+ 3 5 1
+ 3 6 1
+ 6 7 2
+ 8 9 2
+ 8 10 1
+ 10 11 1
+ 10 15 1
+ 10 16 1
+ 11 12 1
+ 11 17 1
+ 11 18 1
+ 12 13 2
+ 12 14 1
+!entry.GYZ.unit.hierarchy table  str abovetype  int abovex  str belowtype  int belowx
+ "U" 0 "R" 1
+ "R" 1 "A" 1
+ "R" 1 "A" 2
+ "R" 1 "A" 3
+ "R" 1 "A" 4
+ "R" 1 "A" 5
+ "R" 1 "A" 6
+ "R" 1 "A" 7
+ "R" 1 "A" 8
+ "R" 1 "A" 9
+ "R" 1 "A" 10
+ "R" 1 "A" 11
+ "R" 1 "A" 12
+ "R" 1 "A" 13
+ "R" 1 "A" 14
+ "R" 1 "A" 15
+ "R" 1 "A" 16
+ "R" 1 "A" 17
+ "R" 1 "A" 18
+!entry.GYZ.unit.name single str
+ "GYZ"
+!entry.GYZ.unit.positions table  dbl x  dbl y  dbl z
+ -0.361000 -0.870900 -1.110600
+ -0.667500 0.108500 -1.206400
+ 0.968800 -1.213400 -1.562800
+ 1.139100 -2.288100 -1.447300
+ 1.030900 -0.944600 -2.621600
+ 2.086600 -0.463700 -0.820300
+ 3.145400 -1.021100 -0.523200
+ -1.074200 -1.618800 -0.213900
+ -0.732900 -2.733300 0.173400
+ -2.358100 -0.952700 0.252300
+ -2.121300 0.120800 1.307500
+ -1.628600 1.468800 0.783100
+ -1.892800 2.457700 1.517200
+ -0.987300 1.442400 -0.309800
+ -2.996800 -1.739800 0.670900
+ -2.885300 -0.541900 -0.616900
+ -3.067400 0.297300 1.834600
+ -1.395000 -0.230300 2.050400
+!entry.GYZ.unit.residueconnect table  int c1x  int c2x  int c3x  int c4x  int c5x  int c6x
+ 0 6 0 0 0 0
+!entry.GYZ.unit.residues table  str name  int seq  int childseq  int startatomx  str restype  int imagingx
+ "GYZ" 1 19 1 "?" 0
+!entry.GYZ.unit.residuesPdbSequenceNumber array int
+ 0
+!entry.GYZ.unit.solventcap array dbl
+ -1.000000
+ 0.0
+ 0.0
+ 0.0
+ 0.0
+!entry.GYZ.unit.velocities table  dbl x  dbl y  dbl z
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0

@@ -1,0 +1,128 @@
+"""End-to-end behaviour on the bundled peptide: baseline, selective exports, tie reporting."""
+import contextlib
+import io
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from fixture_paths import SYNTHETIC_LIBRARY
+
+from anionize_protein import cli
+from anionize_protein.site_selection import read_site_order
+
+PEPTIDE = Path(__file__).resolve().parents[1]/'examples/pdb_checks/reference_peptide.pdb'
+
+
+class RunBehaviourTests(unittest.TestCase):
+    def run_peptide(self, output, *extra):
+        with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+            return cli.main(['run', '--pdb', str(PEPTIDE), '--output', str(output), '--engine', 'openmm',
+                             '--force-field', 'ff14SB', '--percentages', '100',
+                             '--parameters', str(SYNTHETIC_LIBRARY), *extra])
+
+    def test_every_step_lowers_the_charge_by_two_and_names_the_succinylated_residues(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp)/'series'
+            self.assertEqual(self.run_peptide(output, '--protonation', 'fixed'), 0)
+            charges = [json.loads((output/'internal/baseline/STEP_COMPLETE.json').read_text())['protein_charge_e']]
+            for step in sorted((output/'internal/steps').glob('*/checkpoint/STEP_COMPLETE.json')):
+                charges.append(json.loads(step.read_text())['protein_charge_e'])
+            self.assertEqual(len(charges), 4)
+            for before, after in zip(charges, charges[1:]):
+                self.assertAlmostEqual(before - after, 2.0, places=3)
+            names = {line[17:20] for line in (output/'100/protein.pdb').read_text().splitlines() if line.startswith('ATOM')}
+            self.assertEqual(names, {'LSB', 'GLY', 'LSC'})
+            order = (output/'SITE_ORDER.csv').read_text().splitlines()
+            self.assertEqual(order[0].split(',')[6:8], ['score', 'gap_to_next'])
+            self.assertEqual(len(order), 4)
+
+    def test_fixed_protonation_baseline_is_minimized_and_only_stages_are_exported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp)/'series'
+            self.assertEqual(self.run_peptide(output, '--protonation', 'fixed'), 0)
+            baseline = json.loads((output/'internal/baseline/STEP_COMPLETE.json').read_text())
+            self.assertIsNotNone(baseline['baseline_minimization'])
+            steps = sorted((output/'internal/steps').glob('*/checkpoint'))
+            self.assertEqual([(step/'exports').is_dir() for step in steps], [False, False, True])
+            self.assertTrue((output/'100/exports/system.parm7').is_file())
+            ranking = json.loads((output/'internal/plan/000001/ranking.json').read_text())
+            self.assertEqual(ranking['rule'], 'accessible-volume-v1')
+            self.assertNotIn('tied_at_top', ranking)
+            self.assertEqual(read_site_order(output/'SITE_ORDER.csv')[0], ranking['rows'][0]['candidate_id'])
+            followed = json.loads(next((output/'internal/steps').glob('000001_*/ranking.json')).read_text())
+            self.assertEqual(followed['followed']['source'], 'plan')
+            self.assertEqual(len(json.loads((output/'REFERENCE.json').read_text())['site_plan']), 3)
+            saved = (output/'run.toml').read_text()
+            self.assertIn('protonation = "fixed"', saved)
+            # The saved file reproduces the settings and therefore resumes the same run.
+            with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(cli.main(['run', '--config', str(output/'run.toml')]), 0)
+
+    def test_two_launches_give_the_same_site_order_and_a_saved_order_replays_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            first, second, replay = (Path(tmp)/name for name in ('first', 'second', 'replay'))
+            self.assertEqual(self.run_peptide(first), 0)
+            self.assertEqual(self.run_peptide(second), 0)
+            self.assertEqual((first/'SITE_ORDER.csv').read_bytes(), (second/'SITE_ORDER.csv').read_bytes())
+            order = read_site_order(first/'SITE_ORDER.csv')
+            self.assertEqual(len(order), 3)
+            reverse = Path(tmp)/'reverse.csv'
+            reverse.write_text('step,candidate_id\n' + ''.join(f'{n},{site}\n' for n, site in enumerate(order[::-1], 1)))
+            self.assertEqual(self.run_peptide(replay, '--site-order', str(reverse)), 0)
+            self.assertEqual(read_site_order(replay/'SITE_ORDER.csv'), order[::-1])
+            self.assertEqual((replay/'SITE_ORDER.csv').read_text().count(',yes\n'), 3)
+            # A different order file is a different run, so the folder is not silently reused.
+            self.assertEqual(self.run_peptide(replay), 1)
+
+    def test_replay_rejects_a_site_that_is_not_available_and_ranks_after_a_short_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            reference = Path(tmp)/'reference'
+            self.assertEqual(self.run_peptide(reference), 0)
+            order = read_site_order(reference/'SITE_ORDER.csv')
+            repeated = Path(tmp)/'repeated.csv'
+            repeated.write_text(f'step,candidate_id\n1,{order[0]}\n2,missing:site\n')
+            self.assertEqual(self.run_peptide(Path(tmp)/'bad', '--site-order', str(repeated)), 1)
+            short = Path(tmp)/'short.csv'
+            short.write_text(f'step,candidate_id\n1,{order[0]}\n')
+            self.assertEqual(self.run_peptide(Path(tmp)/'short', '--site-order', str(short)), 0)
+            result = read_site_order(Path(tmp)/'short/SITE_ORDER.csv')
+            self.assertEqual((result[0], sorted(result)), (order[0], sorted(order)))
+
+    def test_default_order_is_planned_before_minimization_and_flag_ranks_on_relaxed_structures(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            planned, threaded, relaxed = (Path(tmp)/name for name in ('planned', 'threaded', 'relaxed'))
+            self.assertEqual(self.run_peptide(planned), 0)
+            self.assertEqual(self.run_peptide(threaded, '--threads', '2'), 0)
+            # The plan does not depend on the minimizer settings.
+            self.assertEqual(read_site_order(planned/'SITE_ORDER.csv'), read_site_order(threaded/'SITE_ORDER.csv'))
+            self.assertNotIn(',,', (planned/'SITE_ORDER.csv').read_text().splitlines()[1])
+            self.assertTrue((planned/'internal/plan/000003/ranking.json').is_file())
+            self.assertEqual(self.run_peptide(relaxed, '--relaxed-ranking'), 0)
+            self.assertFalse((relaxed/'internal/plan').exists())
+            ranking = json.loads(next((relaxed/'internal/steps').glob('000001_*/ranking.json')).read_text())
+            self.assertTrue(ranking['rows'])
+            self.assertEqual(json.loads((relaxed/'RUN.json').read_text())['site_selection']['ranking'], 'relaxed')
+
+    def test_hydrogen_placement_is_identical_between_runs(self):
+        from anionize_protein.resources import default_parameters
+        from anionize_protein.workflow import _pdb_structure
+        with tempfile.TemporaryDirectory() as tmp:
+            heavy = Path(tmp)/'heavy.pdb'
+            heavy.write_text(''.join(line + '\n' for line in PEPTIDE.read_text().splitlines()
+                                     if not (line.startswith('ATOM') and line[12:16].strip().lstrip('123').startswith('H'))))
+            self.assertLess(heavy.stat().st_size, PEPTIDE.stat().st_size)
+            first, _ = _pdb_structure(heavy, SYNTHETIC_LIBRARY)
+            second, _ = _pdb_structure(heavy, SYNTHETIC_LIBRARY)
+            self.assertEqual(first.coordinates.tolist(), second.coordinates.tolist())
+
+    def test_export_every_step_keeps_intermediate_exports(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp)/'series'
+            self.assertEqual(self.run_peptide(output, '--export-every-step', '--threads', '2'), 0)
+            steps = sorted((output/'internal/steps').glob('*/checkpoint'))
+            self.assertEqual([(step/'exports').is_dir() for step in steps], [True, True, True])
+            self.assertEqual(json.loads((output/'RUN.json').read_text())['threads'], 2)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,0 +1,8 @@
+# Preserve fitted parameter and fixed-column PDB bytes across platforms.
+parameters/** -text
+parameters/*.csv whitespace=cr-at-eol
+*.pdb -text whitespace=-blank-at-eol
+*.parm7 -text whitespace=-blank-at-eol
+*.rst7 -text whitespace=-blank-at-eol
+examples/HSA/residue_templates/** -text
+examples/**/*.csv -text whitespace=cr-at-eol
