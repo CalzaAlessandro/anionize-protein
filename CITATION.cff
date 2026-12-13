@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this software or its residue libraries, please cite this repository."
+title: "anionize-protein"
+type: software
+license: Apache-2.0
+version: "0.1.0"
+date-released: "2026-12-13"
+repository-code: "https://github.com/CalzaAlessandro/anionize-protein"
+authors:
+  - family-names: "Calza"
+    given-names: "Alessandro"
+    affiliation: "NanoBio Interface Lab, Dipartimento di Chimica “Giacomo Ciamician,” Alma Mater Studiorum – Università di Bologna, 40129 Bologna, Italy; IRCCS Azienda Ospedaliero – Universitaria di Bologna, Preclinical & Translational Research in Oncology lab (PRO), 40138 Bologna, Italy"
+    orcid: "https://orcid.org/0009-0002-3700-3240"

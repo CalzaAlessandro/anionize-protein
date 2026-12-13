@@ -7,6 +7,7 @@ Companion of [`cationize-protein`](https://github.com/CalzaAlessandro/cationize-
 <p align="center">
   <a href="https://github.com/CalzaAlessandro/anionize-protein/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/CalzaAlessandro/anionize-protein/tests.yml?branch=main&amp;style=flat&amp;label=Tests" alt="Software tests"></a>
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.11%E2%80%933.14-58616B?style=flat" alt="Python: 3.11 to 3.14"></a>
+  <a href="https://github.com/CalzaAlessandro/anionize-protein/releases/tag/v0.1.0"><img src="https://img.shields.io/badge/Pre--release-v0.1.0-C97A1E?style=flat" alt="Pre-release: v0.1.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-607D8B?style=flat" alt="License: Apache-2.0"></a>
 </p>
 
@@ -15,19 +16,24 @@ Companion of [`cationize-protein`](https://github.com/CalzaAlessandro/cationize-
   <img src="docs/images/banner.webp" width="100%" alt="Illustration of progressive protein anionization showing surface charge sites shifting from positive (+) to negative (−)">
 </picture>
 
-> **Status: code complete and tested; residue parameter library in final QM/RESP validation.**
-> The chemical states, amine detection, incremental accessibility ranking, residue
-> assembly, PROPKA audit, force-field transfer (`ff14SB`, `ff19SB`, `ff99SBildn`), and
-> Amber/OpenMM/GROMACS exports are implemented and tested against a synthetic fixture
-> library. Fitted RESP `.lib` templates will be added in the next commit once cluster
-> validation finishes. See [Porting status](#porting-status).
+> **Status: pre-release `v0.1.0` — code complete and tested; residue parameter library in final QM/RESP validation.**
+> The chemical states, amine detection, incremental accessibility ranking, custom `--site-order`
+> support, residue assembly, PROPKA audit, force-field transfer (`ff14SB`, `ff19SB`, `ff99SBildn`),
+> and Amber/OpenMM/GROMACS exports are implemented and tested against a synthetic fixture library.
+> Validated RESP `.lib` templates will be bundled in `v1.0.0` once QM/RESP validation completes.
+> See [Porting status](#porting-status).
 
 ## Contents
 
 - [What it does](#what-it-does)
+- [Install](#install)
+- [Core `anionize-protein run` flags](#core-anionize-protein-run-flags)
 - [How sites are chosen](#how-sites-are-chosen)
+- [Custom experimental site order (`--site-order`)](#custom-experimental-site-order---site-order)
 - [Porting status](#porting-status)
+- [Citation](#citation)
 - [Contributing](#contributing)
+- [Acknowledgements](#acknowledgements)
 - [License](#license)
 
 ## What it does
@@ -42,12 +48,13 @@ side chain and the free amino terminus of each chain) into succinyl amides:
 Each modified site shifts formal charge from `+1` to `-1` (a change of `-2`).
 Starting from a native structure, `anionize-protein` modifies one site at a time
 until it reaches the cumulative levels you request (`0`, `25`, `50`, `75`, and
-`100` by default), with the same workflow as `cationize-protein`:
+`100` by default), mirroring the workflow of `cationize-protein`:
 
 1. **Rank** the remaining free amines by accessibility and pick the most open one.
 2. **Acylate** it with a fitted RESP residue template and run a deterministic
    60° side-chain rotamer search to relieve steric clashes.
-3. **Minimize** in OpenMM GBn2 implicit solvent with positional restraints.
+3. **Minimize** in OpenMM GBn2 implicit solvent with positional restraints
+   (`backbone` for MD or `heavy` to anchor native crystal heavy atoms for docking).
 4. **Audit protonation** of native titratable groups with PROPKA at your target pH.
 
 Supported chemical states: 28 (Lys internal, N-terminal and C-terminal; the
@@ -56,6 +63,43 @@ tautomers and cysteine variants). Tyr, Ser and Thr hydroxyls are not modeled.
 In succinylated bovine serum albumin the tyrosine O-succinyl groups were lost
 again after the reaction
 ([Chang 1978](https://pubmed.ncbi.nlm.nih.gov/631988/)).
+
+## Install
+
+Supports Python 3.11–3.14 (3.12 recommended) on macOS and Linux.
+
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install git+https://github.com/CalzaAlessandro/anionize-protein.git
+
+# Linux with an NVIDIA GPU:
+pip install "anionize-protein[cuda] @ git+https://github.com/CalzaAlessandro/anionize-protein.git"
+anionize-protein doctor
+```
+
+Conda/Mamba environment files (`environment.yml` and `environment-full.yml`) are also
+included at the repository root.
+
+## Core `anionize-protein run` flags
+
+| Flag | What it does | Options |
+|---|---|---|
+| `--pdb` | Input native protein PDB (complete heavy atoms) | Path to `.pdb` (required unless `--topology`) |
+| `--topology` / `--coordinates` | Start from an existing protein-only topology + coordinates | `.parm7`/`.prmtop`, `.top`, `.psf`, `.xml` + matching coordinates |
+| `--output` | New run folder or verified run folder to resume | Output directory path (required unless set in `--config`) |
+| `--percentages` | Cumulative modification levels to export (`0%` always saved) | Space-separated integers `0`–`100` (`25 50 75 100` default) |
+| `--formats` | Force-field export formats (`protein.pdb` + OpenMM XML/JSON always kept) | `amber` (default), `openmm`, `gromacs` |
+| `--parameters` | Residue library directory for modified states | Bundled library (default) or path to custom OFF parameter directory |
+| `--force-field` | Protein force field used for parameters and exports | `ff14SB` (default), `ff19SB` (with CMAP), `ff99SBildn` |
+| `--protonation` | Native titratable group protonation handling at each step | `propka` (default), `fixed` |
+| `--ph` | Target pH for PROPKA checks (introduced succinyl carboxylates stay `-1`) | Float `0.0`–`14.0` (`7.4` default) |
+| `--engine` | Energy minimization engine | `openmm` (default), `amber`, `sander`, `pmemd` |
+| `--restraint-atoms` | Native atoms restrained during minimization | `backbone` (default), `heavy` (anchors crystal heavy atoms for docking) |
+| `--platform` / `--threads` | OpenMM hardware platform and CPU thread count | `auto` (default, `CUDA` → `OpenCL` → `CPU`) / `auto` or positive integer |
+| `--relaxed-ranking` | Re-rank remaining amines on the minimized structure at every step | `--no-relaxed-ranking` (default, planned), `--relaxed-ranking` |
+| `--site-order` | Follow a custom modification order instead of ranking | Plain-text list (`A:199`, `A:1:terminal`), `chain,residue[,group]` CSV, or saved `SITE_ORDER.csv` |
+| `--config` / `--init-config` | Load or generate a portable TOML configuration file | Path to `.toml` file |
 
 ## How sites are chosen
 
@@ -153,7 +197,7 @@ first and remaining steps follow the accessibility ranking.
 
 ## Porting status
 
-Ported from `cationize-protein` v1.0.0 (copied, not yet merged back into one tool):
+Aligned with `cationize-protein` v1.1.0:
 
 | Part | Status |
 |---|---|
@@ -161,27 +205,37 @@ Ported from `cationize-protein` v1.0.0 (copied, not yet merged back into one too
 | Amine detection from the topology | done, tested |
 | Site ranking, custom `--site-order` lists (text/CSV), and `SITE_ORDER.csv` replay | done, tested |
 | `run` options (solver flags removed from `run`) | done, tested |
-| Residue assembly, force-field transfer, native-state rebuilding | done, tested with a synthetic library |
-| PROPKA audit (introduced carboxylates recognized as `OCO`, fixed -1 control) | done, tested with real PROPKA |
+| Residue assembly, force-field transfer (`ff14SB`, `ff19SB`, `ff99SBildn`), native-state rebuilding | done, tested with a synthetic library |
+| PROPKA audit (introduced carboxylates recognized as `OCO`, fixed `-1` control) | done, tested with real PROPKA |
 | Capped-model builder for all 28 states (`models.prepare`) | done, checked against Amber libraries |
-| Residue parameter library (RESP, Amber `ff14SB` coherent) | in final QM/RESP + multi-FF validation; will be committed next |
-| Unused electrostatic solver modules (APBS, PBSA, Coulomb) and legacy migration scripts | removed (not used by accessibility-based ranking) |
-| HSA example series (0/25/50/75/100%), mirroring `cationize-protein` | planned once the parameter library is committed |
-| Documentation (`docs/`), citation metadata | to be finalized with the parameter release |
+| Residue parameter library (RESP, Amber `ff14SB` coherent) | in final QM/RESP + multi-FF validation; will be bundled in `v1.0.0` |
+| HSA example series (`0/25/50/75/100%`), mirroring `cationize-protein` | planned for `v1.0.0` once the parameter library is bundled |
 
 The software tests use a **synthetic** residue library (`tests/fixtures/synthetic_library`):
-placeholder charges, never to be used for simulations. The suite passes (281 tests, 5 of
+placeholder charges, never to be used for simulations. The suite passes (283 tests; 5 of
 them require AmberTools and RDKit). Do not use the package for production runs until the
 validated RESP library is bundled.
 
-Known modelling choice to validate with the parameter library: ff14SB has no bond term
+Known modelling choice under validation with the parameter library: `ff14SB` has no bond term
 between the lysine side-chain type `C8` and an amide nitrogen, so an acylated lysine
 chain uses `CT` types (as N-acyl lysines do in Amber). Its side-chain torsions are
-therefore the generic `CT` ones, not the ff14SB-refitted lysine ones.
+therefore the generic `CT` ones, not the `ff14SB`-refitted lysine ones.
+
+## Citation
+
+Citation metadata: [CITATION.cff](CITATION.cff). See [CHANGELOG.md](CHANGELOG.md) for release notes.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and checks.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and checks. Report issues through
+[GitHub Issues](https://github.com/CalzaAlessandro/anionize-protein/issues).
+
+## Acknowledgements
+
+This work was developed within the **NanoBio Interface Lab** at the Department
+of Chemistry "Giacomo Ciamician," Alma Mater Studiorum – University of Bologna,
+and the Preclinical & Translational Research in Oncology lab (PRO), IRCCS
+Azienda Ospedaliero–Universitaria di Bologna.
 
 ## License
 
