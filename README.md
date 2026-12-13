@@ -120,6 +120,37 @@ on pH, buffer and reagent excess. Use `--relaxed-ranking` to re-rank on minimize
 structures and `--site-order` to replay or impose any order, including one taken
 from experiment. The references were checked at the level of their abstracts.
 
+### Custom experimental site order (`--site-order`)
+
+To supply your own modification order (for example, from proteomics / MS mapping),
+pass `--site-order PATH` (or `selection.site_order` in `run.toml`). Three formats
+are accepted:
+
+- **Plain-text list** (one site per line; blank lines and `#` comments ignored):
+  ```text
+  # Experimental reactivity order (PDB chain:residue[:side|terminal])
+  A:199
+  A:LYS525
+  A:1:terminal
+  ```
+  Single-chain proteins can omit the chain (`LYS199`, `525`, `1:terminal`). For an
+  N-terminal `LYS` with both side-chain and N-terminal amines unmodified, append
+  `:side` or `:terminal` to disambiguate.
+- **Custom CSV** with a `residue` column and optional `step`, `chain`,
+  `residue_name`, and `group` (`side` or `terminal`) columns:
+  ```csv
+  chain,residue,group
+  A,199,side
+  A,525,side
+  A,1,terminal
+  ```
+- **Saved `SITE_ORDER.csv`** from a previous run (`step,candidate_id,...`) for exact
+  replay.
+
+All entries are validated against the structure before minimization starts. If the
+file lists fewer sites than the highest requested percentage, the listed sites run
+first and remaining steps follow the accessibility ranking.
+
 ## Porting status
 
 Ported from `cationize-protein` v1.0.0 (copied, not yet merged back into one tool):
@@ -128,7 +159,7 @@ Ported from `cationize-protein` v1.0.0 (copied, not yet merged back into one too
 |---|---|
 | Chemical states (28), charges, names | done, tested |
 | Amine detection from the topology | done, tested |
-| Site ranking and `SITE_ORDER.csv` replay | done, tested |
+| Site ranking, custom `--site-order` lists (text/CSV), and `SITE_ORDER.csv` replay | done, tested |
 | `run` options (solver flags removed from `run`) | done, tested |
 | Residue assembly, force-field transfer, native-state rebuilding | done, tested with a synthetic library |
 | PROPKA audit (introduced carboxylates recognized as `OCO`, fixed -1 control) | done, tested with real PROPKA |

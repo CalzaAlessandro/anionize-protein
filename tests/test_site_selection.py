@@ -7,8 +7,9 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from anionize_protein.site_selection import (
-    SiteRank, order_sites, rank_sites, read_site_order, render_site_order, sample_sites)
-from anionize_protein.topology import Candidate
+    SiteRank, order_sites, rank_sites, read_site_order, render_site_order, resolve_site_order, sample_sites)
+from anionize_protein.topology import Candidate, ResidueState
+from types import SimpleNamespace
 
 
 def amine(origin, direction):
@@ -153,7 +154,10 @@ class SiteOrderFileTests(unittest.TestCase):
 
     def test_malformed_orders_are_rejected(self):
         bad = {'gap': 'step,candidate_id\n1,a\n3,b\n', 'repeat': 'step,candidate_id\n1,a\n2,a\n',
-               'columns': 'step,site\n1,a\n', 'text': 'step,candidate_id\none,a\n'}
+               'columns': 'step,site\n1,a\n', 'text': 'step,candidate_id\none,a\n',
+               'bad_group': 'chain,residue,group\nA,199,backbone\n',
+               'empty_csv': 'chain,residue\n',
+               'conflict_name': 'chain,residue,residue_name\nA,LYS199,ASP\n'}
         with tempfile.TemporaryDirectory() as tmp:
             for name, text in bad.items():
                 with self.subTest(name):
@@ -161,6 +165,75 @@ class SiteOrderFileTests(unittest.TestCase):
                     path.write_text(text)
                     with self.assertRaises(ValueError):
                         read_site_order(path)
+            empty_txt = Path(tmp) / 'empty.txt'
+            empty_txt.write_text('# comments only\n\n')
+            with self.assertRaises(ValueError):
+                read_site_order(empty_txt)
+            bad_txt = Path(tmp) / 'comma.txt'
+            bad_txt.write_text('A:199\nA,200\n')
+            with self.assertRaises(ValueError):
+                read_site_order(bad_txt)
+
+    def test_custom_text_and_csv_orders_parse_and_resolve(self):
+        def res(ordinal, name, parent, chain, pdb_id, context='internal'):
+            return ResidueState(ordinal, name, name, parent, context, (), chain, 1, pdb_id, (), {}, {}, None)
+
+        topology = SimpleNamespace(
+            residues=(
+                res(1, 'LYS', 'LYS', 'A', '1', 'n_terminal'),
+                res(2, 'ALA', 'ALA', 'A', '10'),
+                res(3, 'LYN', 'LYS', 'A', '100A'),
+                res(4, 'LYS', 'LYS', 'A', '199'),
+                res(5, 'LYS', 'LYS', 'B', '199'),
+            ),
+            candidates=(
+                Candidate('r1:chain=A:pdb=1:group=side', 1, 'side', (0, 1, 2), {}),
+                Candidate('r1:chain=A:pdb=1:group=terminal', 1, 'terminal', (0, 1, 2), {}),
+                Candidate('r3:chain=A:pdb=100A:group=side', 3, 'side', (0, 1, 2), {}),
+                Candidate('r4:chain=A:pdb=199:group=side', 4, 'side', (0, 1, 2), {}),
+                Candidate('r5:chain=B:pdb=199:group=side', 5, 'side', (0, 1, 2), {}),
+            ),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            txt = Path(tmp) / 'sites.txt'
+            txt.write_text(
+                '# Experimental site order\n'
+                'A:LYS199  # inline comment\n'
+                'LYS 100A side\n'
+                'A:1:terminal\n'
+                'A 1 side\n'
+                'r5:chain=B:pdb=199:group=side\n'
+            )
+            entries = read_site_order(txt)
+            self.assertEqual(resolve_site_order(entries, topology), [
+                'r4:chain=A:pdb=199:group=side',
+                'r3:chain=A:pdb=100A:group=side',
+                'r1:chain=A:pdb=1:group=terminal',
+                'r1:chain=A:pdb=1:group=side',
+                'r5:chain=B:pdb=199:group=side',
+            ])
+            custom_csv = Path(tmp) / 'custom.csv'
+            custom_csv.write_text(
+                'step,chain,residue,residue_name,group\n'
+                '1,A,1,LYS,terminal\n'
+                '2,A,199,,\n'
+                '3,,100A,LYS,side\n'
+            )
+            self.assertEqual(resolve_site_order(read_site_order(custom_csv), topology), [
+                'r1:chain=A:pdb=1:group=terminal',
+                'r4:chain=A:pdb=199:group=side',
+                'r3:chain=A:pdb=100A:group=side',
+            ])
+            with self.assertRaisesRegex(ValueError, 'specify :side or :terminal'):
+                resolve_site_order(['A:1'], topology)
+            with self.assertRaisesRegex(ValueError, 'multiple chains'):
+                resolve_site_order(['199:side'], topology)
+            with self.assertRaisesRegex(ValueError, 'specifies ASP'):
+                resolve_site_order(['A:ASP199'], topology)
+            with self.assertRaisesRegex(ValueError, 'no unmodified amine'):
+                resolve_site_order(['A:10'], topology)
+            with self.assertRaisesRegex(ValueError, 'duplicates site'):
+                resolve_site_order(['A:199', 'A:LYS199:side'], topology)
 
 
 if __name__ == '__main__':
