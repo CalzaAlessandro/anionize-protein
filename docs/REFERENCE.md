@@ -6,7 +6,7 @@
 - [Optional external software](#optional-external-software)
 - [Get a structure or sequence](#get-a-structure-or-sequence)
 - [Prepare a protein](#prepare-a-protein)
-- [Run cationization](#run-cationization)
+- [Run anionization](#run-anionization)
 - [Find your files](#find-your-files)
 - [Examples](#examples)
 - [Options](#options)
@@ -16,33 +16,34 @@
 ## Install
 
 The core installation is self-contained and includes **OpenMM**, **PDBFixer**,
-**PROPKA**, **ParmEd**, the screened-Coulomb electrostatic solver and the
-fitted residue library with **ff14SB / ff19SB / ff99SBildn** profiles
+**PROPKA**, **ParmEd**, solvent-accessibility ranking (`accessible-volume-v1`),
+and the fitted 28-state succinylated-amine library (including `ZC` torsion
+parameters) with **ff14SB / ff19SB / ff99SBildn** profiles
 ([validation scope](../docs/VALIDATION.md)). Python 3.11 to 3.14 is supported
 and 3.12 recommended ([full installation guide](../docs/INSTALL.md)).
 
 ```sh
 # Option A: Python with a local venv or direct GitHub install
-pip install git+https://github.com/CalzaAlessandro/cationize-protein.git
-cationize-protein doctor
+pip install git+https://github.com/CalzaAlessandro/anionize-protein.git
+anionize-protein doctor
 ```
 
 <details>
-<summary><b>Option B: Ready-to-use Conda / Mamba (core or full with APBS/AmberTools)</b></summary>
+<summary><b>Option B: Ready-to-use Conda / Mamba (core or full with AmberTools/RDKit)</b></summary>
 
 ```sh
 # Core runtime (zero compiler)
-mamba env create -f https://raw.githubusercontent.com/CalzaAlessandro/cationize-protein/main/environment.yml
-conda activate cationize-protein
-cationize-protein doctor
+mamba env create -f https://raw.githubusercontent.com/CalzaAlessandro/anionize-protein/main/environment.yml
+conda activate anionize-protein
+anionize-protein doctor
 
-# Complete environment (+ APBS, AmberTools, RDKit)
-mamba env create -f https://raw.githubusercontent.com/CalzaAlessandro/cationize-protein/main/environment-full.yml
-conda activate cationize-protein-full
-cationize-protein doctor
+# Complete environment (+ AmberTools, RDKit)
+mamba env create -f https://raw.githubusercontent.com/CalzaAlessandro/anionize-protein/main/environment-full.yml
+conda activate anionize-protein-full
+anionize-protein doctor
 ```
 
-Activate with `conda activate cationize-protein` in each new terminal (`conda deactivate` to leave).
+Activate with `conda activate anionize-protein` in each new terminal (`conda deactivate` to leave).
 
 </details>
 
@@ -52,17 +53,15 @@ Activate with `conda activate cationize-protein` in each new terminal (`conda de
 
 You do **not** need any external software to run the default workflow or to
 export Amber, OpenMM and GROMACS topologies. Install external programs only if
-you specifically need Poisson-Boltzmann electrostatics (`APBS` or `PBSA`),
-serial Amber minimization (`sander` / `pmemd`), or missing-residue modeling
-(`MODELLER` / `ESMFold2`).
+you specifically need serial Amber minimization (`sander` / `pmemd`), running
+exported GROMACS topologies, or missing-residue modeling (`MODELLER` / `ESMFold2`).
 
 Step-by-step installation and connection instructions for each tool are in
 [**docs/OPTIONAL_SOFTWARE.md**](../docs/OPTIONAL_SOFTWARE.md):
 
-| Program | When you need it | How to select it in `cationize-protein` | Setup guide |
+| Program | When you need it | How to select it in `anionize-protein` | Setup guide |
 |---|---|---|---|
-| **APBS** | Nonlinear Poisson-Boltzmann site ranking | `run --solver apbs` | [Install APBS](../docs/OPTIONAL_SOFTWARE.md#apbs) |
-| **AmberTools / Amber** | PBSA electrostatics or serial `sander`/`pmemd` minimization | `run --solver pbsa` or `run --engine amber` | [Install AmberTools](../docs/OPTIONAL_SOFTWARE.md#ambertools-and-amber) |
+| **AmberTools / Amber** | Optional serial `sander`/`pmemd` minimization or `tleap` | `run --engine amber` / `sander` / `pmemd` | [Install AmberTools](../docs/OPTIONAL_SOFTWARE.md#ambertools-and-amber) |
 | **GROMACS** | Run MD simulations on exported `.top`/`.gro` files | Exports work without GROMACS installed | [Install GROMACS](../docs/OPTIONAL_SOFTWARE.md#gromacs) |
 | **MODELLER** | Rebuild missing loops/residues from a template PDB + FASTA | `model --method modeller` | [Install MODELLER](../docs/OPTIONAL_SOFTWARE.md#modeller) |
 | **ESMFold2** | Predict a 3D structure directly from a FASTA sequence | `model --method esmfold` | [Install ESMFold2](../docs/OPTIONAL_SOFTWARE.md#esmfold2) |
@@ -87,22 +86,22 @@ from RCSB PDB and UniProt ([details](../docs/FETCH.md)):
 
 ```sh
 # Download from PDB ID (auto-fetches unique mapped UniProt record)
-cationize-protein fetch --pdb 1AKI --output downloaded
+anionize-protein fetch --pdb 1AKI --output downloaded
 
 # Or specify only UniProt ID (lists available PDBs in pdb_candidates.csv), or both
-cationize-protein fetch --pdb 1N5U --uniprot P02768 --output downloaded_hsa
+anionize-protein fetch --pdb 1N5U --uniprot P02768 --output downloaded_hsa
 ```
 
 ## Prepare a protein
 
 ```sh
-cationize-protein prepare input.pdb --output prepared
+anionize-protein prepare input.pdb --output prepared
 ```
 
 By default, `prepare` checks the PDB, repairs missing heavy atoms in existing
 residues with PDBFixer, and assigns histidine states with PROPKA at pH 7.4
 while preserving `original.pdb` ([details](../docs/PDB_PREPARATION.md)). Use
-`cationize-protein check input.pdb` for a read-only check.
+`anionize-protein check input.pdb` for a read-only check.
 
 <details>
 <summary><b>Verify disulfides from UniProt or reconstruct missing residues (MODELLER / ESMFold2)</b></summary>
@@ -113,7 +112,7 @@ Map the PDB sequence to a downloaded `uniprot.json` record and write verified
 pairs as `CYX`, `SSBOND` and `CONECT` records:
 
 ```sh
-cationize-protein prepare input.pdb --uniprot-record downloaded/uniprot.json \
+anionize-protein prepare input.pdb --uniprot-record downloaded/uniprot.json \
   --output prepared_with_disulfides
 ```
 
@@ -124,22 +123,22 @@ first, then pass its `protein.pdb` to `prepare` ([details](../docs/MODELING.md))
 
 ```sh
 # MODELLER: incomplete native PDB + complete FASTA sequence
-cationize-protein model --method modeller --pdb incomplete.pdb \
+anionize-protein model --method modeller --pdb incomplete.pdb \
   --fasta mature.fasta --output modeled
 
 # ESMFold2-Fast: predict from complete FASTA sequence (--esmfold-model full for ESMFold2)
-cationize-protein model --method esmfold --fasta mature.fasta --output predicted
+anionize-protein model --method esmfold --fasta mature.fasta --output predicted
 
 # Prepare the resulting model
-cationize-protein prepare modeled/protein.pdb --output prepared
+anionize-protein prepare modeled/protein.pdb --output prepared
 ```
 
 </details>
 
-## Run cationization
+## Run anionization
 
 ```sh
-cationize-protein run --pdb prepared/protein.pdb --output series
+anionize-protein run --pdb prepared/protein.pdb --output series
 ```
 
 | Setting | Default | Alternatives |
@@ -147,19 +146,19 @@ cationize-protein run --pdb prepared/protein.pdb --output series
 | Saved levels | `0%`, `25%`, `50%`, `75%`, `100%` | `--percentages 10 25 60 100` |
 | Minimization engine | `openmm` (GBn2, `--platform auto`, `--threads auto`) | `--engine amber` (`sander` / `pmemd`), `--platform CPU --threads 1` |
 | Restrained native atoms | `backbone` (`N/CA/C/O` + disulfides) | `--restraint-atoms heavy` (anchors native crystal heavy atoms for docking) |
-| Electrostatic solver | `coulomb` (screened Coulomb) | `--solver apbs`, `--solver pbsa` |
+| Site ranking | Planned accessibility (`accessible-volume-v1`, 1.4 Å probe) | `--relaxed-ranking`, `--site-order PATH` |
 | Protein force field | `ff14SB` | `--force-field ff19SB`, `ff99SBildn` |
 | Protonation | `propka` at pH `7.4` | `--protonation fixed`, `--ph <value>` |
 | Export formats | `amber` (plus PDB & OpenMM XML/JSON) | `--formats amber openmm gromacs` |
 
 ```sh
 # Run directly with defaults or override any option explicitly
-cationize-protein run --pdb prepared/protein.pdb --output series \
+anionize-protein run --pdb prepared/protein.pdb --output series \
   --restraint-atoms heavy --formats amber openmm gromacs
 ```
 
 Re-running the exact same command resumes an interrupted calculation after
-verifying all saved checkpoints. If a remaining carboxyl site is sterically
+verifying all saved checkpoints. If a remaining amine site is sterically
 buried at the selected probe radius, a warning is logged and the site is
 ranked via the buried-site fallback.
 
@@ -167,17 +166,19 @@ ranked via the buried-site fallback.
 
 ```text
 series/
-├── residue_templates/    Individual residue libraries: ASC.lib, GLC.lib, …
+├── residue_templates/    Individual residue libraries (LSU.lib, ASZ.lib, …) + anionize_torsions.frcmod
 ├── 0/ … 100/
 │   ├── protein.pdb       Minimized structure with modified residue names
 │   ├── system.xml        OpenMM physical system
 │   ├── state.json        Coordinates and chemical state
 │   └── exports/          parm7/rst7, top/gro/itp, protein.lib, parameters.frcmod, PARAMETERS.json
+├── SITE_ORDER.csv        Amine chosen at every step
+├── run.toml              Portable resolved configuration
 └── internal/             Intermediate steps and recovery records
 ```
 
 <details>
-<summary><b>File lookup table & ligand complexation (Amber / GROMACS)</b></summary>
+<summary><b>File lookup table &amp; ligand complexation (Amber / GROMACS)</b></summary>
 
 | What you need | Where to find it |
 |---|---|
@@ -185,14 +186,14 @@ series/
 | Ready Amber protein | `25/exports/system.parm7` and `system.rst7` |
 | Ready OpenMM protein | `25/exports/system.xml` and `state.json` |
 | Ready GROMACS protein | `25/exports/system.top`, `system.gro`, `forcefield.itp`, `protein.itp` |
-| Single modified residue template | `residue_templates/ASC.lib`, `GLC.lib`, etc. (Amber OFF format) |
+| Single modified residue template | `residue_templates/LSU.lib`, `ASZ.lib`, etc. + `anionize_torsions.frcmod` |
 | Complete Amber protein unit & parameters | `25/exports/protein.lib`, `parameters.frcmod`, `PARAMETERS.json` |
 
 See [output and parameter reuse](../docs/OUTPUTS.md) for details.
 
 ### Add a ligand
 
-Start with the cationized `protein.pdb` and an independently parameterized
+Start with the anionized `protein.pdb` and an independently parameterized
 ligand in the same coordinate frame:
 
 - **Amber:** copy one checkpoint's `exports/` folder, keep the atom-type
@@ -208,29 +209,29 @@ ligand in the same coordinate frame:
 ### HSA example
 
 [examples/HSA](../examples/HSA/README.md) contains the **585-residue HSA series**
-at 0%, 25%, 50%, 75% and 100% (17 disulfides preserved), with PDBs, Amber
-topologies/coordinates and modification tables. For a fast test on a 3-residue
-peptide:
+at 0%, 25%, 50%, 75% and 100% (60 amine sites: 59 Lys + N-terminal Asp1; 17
+disulfides preserved), with PDBs, Amber topologies/coordinates and modification
+tables. For a fast test on a 3-residue Lys–Gly–Lys peptide:
 
 ```sh
-cationize-protein run --pdb examples/pdb_checks/reference_peptide.pdb \
-  --output peptide_series --engine openmm --solver coulomb \
+anionize-protein run --pdb examples/pdb_checks/reference_peptide.pdb \
+  --output peptide_series --engine openmm \
   --force-field ff14SB --formats amber openmm gromacs
 ```
 
 ### Lysozyme walkthrough
 
 Hen egg-white lysozyme (`1AKI`, UniProt `P00698`; 129 mature residues, 4
-disulfides, 1 His, 10 carboxyl groups) exercises retrieval, optional MODELLER
-reconstruction, PDBFixer repair, UniProt disulfide mapping, PROPKA protonation
-and progressive cationization (including the buried-site fallback on `Asp66`).
+disulfides, 1 His, 7 amine sites: 6 Lys + N-terminal Lys1 α-amine) exercises
+retrieval, optional MODELLER reconstruction, PDBFixer repair, UniProt disulfide
+mapping, PROPKA protonation and progressive anionization.
 
 <details>
 <summary><b>Show complete Lysozyme commands (1AKI / P00698)</b></summary>
 
 ```sh
 # 1. Download deposited PDB and automatically retrieve its mapped UniProt record (P00698)
-cationize-protein fetch --pdb 1AKI --output lysozyme_fetch
+anionize-protein fetch --pdb 1AKI --output lysozyme_fetch
 
 # 2. Keep clean protein records (MODEL 1, conformer A / blank altLoc)
 python3 -c '
@@ -247,20 +248,20 @@ Path("lysozyme_protein.pdb").write_text("\n".join(lines) + "\n")
 '
 
 # 3. Optional: if whole residues/loops are missing, reconstruct with MODELLER
-cationize-protein model --method modeller --pdb lysozyme_protein.pdb \
+anionize-protein model --method modeller --pdb lysozyme_protein.pdb \
   --fasta lysozyme_fetch/mature.fasta --output lysozyme_modeled
 
 # 4. Repair missing heavy atoms (PDBFixer), map UniProt disulfides and assign His (PROPKA)
-cationize-protein prepare lysozyme_protein.pdb \
+anionize-protein prepare lysozyme_protein.pdb \
   --uniprot-record lysozyme_fetch/uniprot.json \
   --output lysozyme_prepared --ph 7.4
 
 # 5. Inspect the prepared structure
-cationize-protein check lysozyme_prepared/protein.pdb
+anionize-protein check lysozyme_prepared/protein.pdb
 
-# 6. Run 0%, 25%, 50%, 75% and 100% cationization and export Amber, OpenMM and GROMACS
-cationize-protein run --pdb lysozyme_prepared/protein.pdb \
-  --output lysozyme_series --engine openmm --solver coulomb \
+# 6. Run 0%, 25%, 50%, 75% and 100% anionization and export Amber, OpenMM and GROMACS
+anionize-protein run --pdb lysozyme_prepared/protein.pdb \
+  --output lysozyme_series --engine openmm \
   --force-field ff14SB --formats amber openmm gromacs
 ```
 
@@ -271,13 +272,13 @@ to `prepare` in step 4.
 
 ## Options
 
-Use `cationize-protein --help` or `cationize-protein COMMAND --help` at any
+Use `anionize-protein --help` or `anionize-protein COMMAND --help` at any
 time. Further documentation: [installation](../docs/INSTALL.md),
 [methods](../docs/METHODS.md), [force fields](../docs/FORCE_FIELDS.md) and
 [validation](../docs/VALIDATION.md).
 
 <details>
-<summary><b>Cationization flags (<code>cationize-protein run</code>)</b></summary>
+<summary><b>Anionization flags (<code>anionize-protein run</code>)</b></summary>
 
 | Flag | Purpose, accepted values and requirements | Default |
 |---|---|---|
@@ -292,13 +293,11 @@ time. Further documentation: [installation](../docs/INSTALL.md),
 | `--engine` | Minimizer: `openmm`, `amber`, `sander` or `pmemd`. | `openmm` |
 | `--engine-executable` | Path to serial `sander` or `pmemd`. | Search `AMBERHOME` and `PATH` |
 | `--restraint-atoms` | Restrained native atoms: `backbone` (`N/CA/C/O` + disulfides) or `heavy` (anchors unmodified crystal heavy atoms for docking). | `backbone` |
-| `--solver` | Potential: `coulomb`, `apbs` or `pbsa`. | `coulomb` |
-| `--apbs` / `--pbsa` | Path to installed `apbs` or `pbsa` executable. | Private install, `PATH`, then saved path |
 | `--force-field` | Protein parameters: `ff14SB`, `ff19SB` or `ff99SBildn`. | `ff14SB` |
 | `--formats` | Parameter exports: `amber`, `openmm`, `gromacs`. | `amber` |
 | `--protonation` | `propka` (re-check native protonation with PROPKA at each step) or `fixed` (keep all residue protonation states frozen as supplied in the input). | `propka` |
 | `--ph` | Target pH (0–14); use the same value in `prepare` and `run`. | `7.4` |
-| `--probe-radius` | Positive probe Lennard-Jones half-Rmin in Å. | `1.369` Å |
+| `--probe-radius` | Probe radius for accessible volume around each amine in Å. | `1.4` Å |
 | `--parameters` | Custom validated residue library directory. | Bundled library |
 
 </details>
@@ -324,25 +323,17 @@ time. Further documentation: [installation](../docs/INSTALL.md),
 </details>
 
 <details>
-<summary><b>Advanced physical, grid and minimization flags (<code>run</code>)</b></summary>
+<summary><b>Advanced accessibility, site-order and minimization flags (<code>run</code>)</b></summary>
 
 | Flag | Purpose | Default |
 |---|---|---|
 | `--platform` | OpenMM platform: `auto` (CUDA, else OpenCL, else CPU), `CPU`, `CUDA`, `OpenCL` or `Reference`. The planned site order does not depend on it; with `--relaxed-ranking` only `CPU` with one thread, and `Reference`, repeat bit for bit and other settings log a warning. | `auto` |
 | `--threads` | OpenMM CPU threads (`auto` selects up to 8 cores on CPU or 1 alongside GPU, or supply a positive integer). | `auto` |
 | `--export-every-step` / `--no-export-every-step` | Export and validate parameters at every substitution, not only at saved percentages. | Off |
-| `--temperature` | Temperature of the electrostatic calculation (K). | `298` K |
-| `--solute-dielectric` | Protein interior dielectric for PB. | `2` |
-| `--solvent-dielectric` | Solvent dielectric for electrostatics. | `78.5` |
-| `--salt` | Monovalent salt concentration for potential ranking (M). | `0.15` M |
-| `--pb-ion-radius` | Electrolyte ion radius for PB (Å). | `2` Å |
-| `--pb-spacing` | Maximum fine-grid spacing for PB (Å). | `0.75` Å |
-| `--sampling-spacing` (alias `--grid-spacing`) | Spacing of the probe lattice built around each carboxyl group (Å). | `1` Å |
-| `--sphere-radius` | Radius of candidate sampling spheres around carboxyl oxygens (Å). | `5` Å |
+| `--sampling-spacing` (alias `--grid-spacing`) | Spacing of the probe lattice built around each amine nitrogen (Å). | `1.0` Å |
+| `--sphere-radius` | Radius of candidate sampling spheres around each amine nitrogen (Å). | `5.0` Å |
 | `--relaxed-ranking` / `--no-relaxed-ranking` | Rank every step on the minimized structure instead of planning the whole order first on the supplied structure. Combine `--no-relaxed-ranking` to override `run.toml`. | Off |
-| `--site-order` | Follow a custom modification order instead of ranking. Accepts a plain-text site list (e.g. `A:199`, `A:199:side`, `A:1:terminal`), a custom CSV (`chain,residue[,group]`), or a saved `SITE_ORDER.csv`. A shorter file hands remaining steps to the ranking rule. | Off |
-| `--pbsa-nonlinear` / `--no-pbsa-nonlinear` | Use nonlinear PBSA (requires `--solver pbsa`). | Off (linear ICCG) |
-| `--keep-maps` / `--no-keep-maps` | Keep potential DX maps produced at each APBS/PBSA step. | Off |
+| `--site-order` | Follow a custom modification order instead of ranking. Accepts a plain-text site list (e.g. `A:199`, `A:199:side`, `A:1:terminal`), a custom CSV (`chain,residue[,group]`), or a saved `SITE_ORDER.csv`. A shorter file hands remaining steps to the accessibility ranking rule. | Off |
 | `--beam-width` | Number of steric-search candidates retained. | `8` |
 | `--max-iterations` | Maximum iterations per minimization. | `20000` |
 | `--restraint` | Harmonic positional restraint strength on native atoms selected by `--restraint-atoms`, kcal/(mol Å²). | `10` kcal/(mol Å²) |
@@ -359,9 +350,8 @@ time. Further documentation: [installation](../docs/INSTALL.md),
 | [PDBFixer](https://github.com/openmm/pdbfixer) | Default repair of missing atoms in native residues | Included | Eastman et al., *PLOS Comput. Biol.* 2017 ([10.1371/journal.pcbi.1005659](https://doi.org/10.1371/journal.pcbi.1005659)) |
 | [PROPKA](https://github.com/jensengroup/propka) | Initial histidine states and protonation checks after each modification | Included | Olsson et al., *J. Chem. Theory Comput.* 2011 ([10.1021/ct100578z](https://doi.org/10.1021/ct100578z)); Søndergaard et al., *J. Chem. Theory Comput.* 2011 ([10.1021/ct200133y](https://doi.org/10.1021/ct200133y)) |
 | [ParmEd](https://parmed.github.io/ParmEd/html/index.html) | Topology handling and export | Included | Shirts et al., *J. Comput.-Aided Mol. Des.* 2017 ([10.1007/s10822-016-9977-1](https://doi.org/10.1007/s10822-016-9977-1)) |
-| [Amber / AmberTools](https://ambermd.org/) | Optional Amber minimization and PBSA electrostatics | Separate — [setup guide](../docs/OPTIONAL_SOFTWARE.md#ambertools-and-amber) | Case et al., *J. Chem. Inf. Model.* 2023 ([10.1021/acs.jcim.3c01153](https://doi.org/10.1021/acs.jcim.3c01153)) |
+| [Amber / AmberTools](https://ambermd.org/) | Optional Amber minimization and `tleap` / RESP development | Separate — [setup guide](../docs/OPTIONAL_SOFTWARE.md#ambertools-and-amber) | Case et al., *J. Chem. Inf. Model.* 2023 ([10.1021/acs.jcim.3c01153](https://doi.org/10.1021/acs.jcim.3c01153)) |
 | [GROMACS](https://www.gromacs.org/) | Run exported GROMACS systems | Separate — [setup guide](../docs/OPTIONAL_SOFTWARE.md#gromacs) | Abraham et al., *SoftwareX* 2015 ([10.1016/j.softx.2015.06.001](https://doi.org/10.1016/j.softx.2015.06.001)) |
-| [APBS](https://www.poissonboltzmann.org/) | Poisson-Boltzmann electrostatics | Separate — [setup guide](../docs/OPTIONAL_SOFTWARE.md#apbs) | Jurrus et al., *Protein Sci.* 2018 ([10.1002/pro.3280](https://doi.org/10.1002/pro.3280)) |
 | [MODELLER](https://salilab.org/modeller/) | Optional template-based native modeling | Separate (licence required) — [setup guide](../docs/OPTIONAL_SOFTWARE.md#modeller) | Webb & Sali, *Curr. Protoc. Bioinform.* 2016 ([10.1002/cpbi.3](https://doi.org/10.1002/cpbi.3)) |
 | [ESMFold2 / ESMFold2-Fast](https://huggingface.co/biohub/ESMFold2) | Optional prediction of native structures from sequence | Separate ([PyTorch](https://pytorch.org/) + [Transformers](https://huggingface.co/docs/transformers/main/model_doc/esmfold2)) — [setup guide](../docs/OPTIONAL_SOFTWARE.md#esmfold2) | Lin et al., *Science* 2023 ([10.1126/science.ade2574](https://doi.org/10.1126/science.ade2574)) |
 
@@ -378,26 +368,28 @@ time. Further documentation: [installation](../docs/INSTALL.md),
 
 ## Residue parameters
 
-The bundled library contains **32 chemical states** covering modified Asp/Glu
-side chains and C termini across terminal, histidine and cysteine contexts
-([validation summary](../parameters/validation_summary.csv), [parameter guide](../docs/PARAMETERS.md)).
+The bundled library contains **28 chemical states** covering succinylated
+lysine side chains and N termini across terminal, histidine and cysteine
+contexts ([validation summary](../parameters/validation_summary.csv),
+[parameter guide](../docs/PARAMETERS.md)).
 
 <details>
-<summary><b>Parameterization protocol (QM / RESP / force-field transfer)</b></summary>
+<summary><b>Parameterization protocol (QM / RESP / ZC torsion / force-field transfer)</b></summary>
 
-Four accepted HSA templates (`ASC`, `GLC`, `ASX`, `LET`) retain their original
-fitted charges; the other 28 states were developed with capped amino-acid models:
+All 28 states were developed with capped amino-acid models:
 
 | Component | How it was obtained |
 |---|---|
-| Quantum model | ACE/NME caps reproduce the peptide context; disulfide variants include an explicit partner |
-| Geometry and electrostatic potential | Two constrained backbone conformations optimized at HF/6-31G(d), with Merz-Kollman ESP samples |
-| Partial charges | Joint two-stage RESP fitting, with fixed cap charges and the specified integer residue charge |
-| Bonded and Lennard-Jones terms | Amber protein atom types and transfer by chemical analogy |
+| Quantum model | `ACE`/`NME` caps reproduce the peptide context; disulfide `CXZ` includes an explicit `ACE–CYX–NME` partner |
+| Geometry and electrostatic potential | Two constrained backbone conformations (`alpha` + `extended`) optimized at `HF/6-31G(d)`, with Merz–Kollman ESP samples |
+| Partial charges | Joint two-stage RESP fitting, with fixed cap charges and the specified integer residue charge (median ESP RRMS `0.024`, range `0.013–0.042`) |
+| Succinyl-lysine `CE` torsion (`ZC`) | Dedicated unused atom type `ZC` in `parameters/anionize_torsions.frcmod`; `CT–ZC–N–C` (`tA`) fitted to `wB97XD/6-311++G(d,p)` SMD water scan (`RMSE 0.094 kcal/mol`) without touching native `PRO`/`HYP`/`PRZ` |
+| Other bonded and Lennard-Jones terms | Amber protein atom types and transfer by chemical analogy |
 
-The introduced ammonium remains +1. The `ff14SB`, `ff19SB` and `ff99SBildn`
-profiles share the custom RESP charges and use their corresponding native
-protein contexts. To extend the library, follow [docs/PARAMETERS.md](../docs/PARAMETERS.md)
-and pass the custom directory with `--parameters`.
+The introduced succinyl carboxylate remains `−1`. The `ff14SB`, `ff19SB` and
+`ff99SBildn` profiles share the custom RESP charges and `ZC` torsion while
+using their corresponding native protein contexts. To extend the library,
+follow [docs/PARAMETERS.md](../docs/PARAMETERS.md) and pass the custom
+directory with `--parameters`.
 
 </details>

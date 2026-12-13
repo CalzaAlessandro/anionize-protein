@@ -1,0 +1,46 @@
+{
+  "schema_version": 2,
+  "anionize_protein_version": "1.0.0",
+  "description": "585-residue HSA progressive anionization example series (0%, 25%, 50%, 75%, 100%) generated with anionize-protein 1.0.0",
+  "protocol": {
+    "engine": "openmm",
+    "ranking_rule": "accessible-volume-v1",
+    "force_field": "ff14SB",
+    "protonation": "propka",
+    "ph": 7.4,
+    "restraint_atoms": "backbone",
+    "ranking_mode": "planned",
+    "probe_radius_A": 1.4,
+    "formats": [
+      "amber"
+    ]
+  },
+  "input_structure": "1n5u_native_ready.pdb",
+  "protein_residues": 585,
+  "disulfides": 17,
+  "modified_groups_total": 60,
+  "cumulative_set_inclusion_verified": true,
+  "topology_pdb_atom_order_verified": true,
+  "maximum_pdb_coordinate_rounding_A": 0.0005,
+  "files_sha256": {
+    "1n5u_native_ready.pdb": "7b0ead70a323891665f6159658d68e4447f96c0186ce3a8b826fda7f1b7510db",
+    "SITE_ORDER.csv": "6ffded1f97f47c6870ad45f72c5496e16bddbaf62354847e30bd868e867780b8",
+    "run.toml": "a4c41a7df218077c046af62112138146c4f5c2fe11fcc6e897ce255f8f1f48e6",
+    "0/protein.pdb": "af788aa03558e383ab447e17f98790520b5aa867847c156cb7e33096cc4b4914",
+    "0/system.parm7": "f4b9f914fd9b606d257417c570e1559479f18c95ca8889fa44632f3afad34e7f",
+    "0/system.rst7": "596a8a9f167391ca9a8cb6cdece4ba1f00b7dea3d869afe8c485794aaf346ce6",
+    "25/protein.pdb": "f6c55f4cbbd5e7dc6e9b37b60540b2d29e573a2f4a63e1ad4d1a48d5d08b0d29",
+    "25/system.parm7": "4d6234a7912cd28db21e1513f75c019f9a7822181ee27380af14f0dc7ac65035",
+    "25/system.rst7": "e3c1791d5895bf7b20d53eb11b11ed5368aae173b5f24fe56eb4014192b21619",
+    "50/protein.pdb": "c81938833295fa806cfebf490e8fae1d90681e5ab2374fde6d2f3671c2819533",
+    "50/system.parm7": "ef1276eaf2382b4cb6a9011d050b202493aa57b01bbc3ab24aebb32ab951c4ff",
+    "50/system.rst7": "544bf78f9f2390a0390042c21fa2093eca9f335dbc2436c6abb91283c198c748",
+    "75/protein.pdb": "07af5f06a603fde08872d6dd06f07fd7f19b62e70e072b93bb0c4728129490b2",
+    "75/system.parm7": "4b2c9530b134f69380092b7d547499048792dd870732026ccb16c5d0fc0334f4",
+    "75/system.rst7": "3a2c6e00beaa6184ffb70ea1d8e8f00bdb82005245130dce5e829c4f1f9edb8d",
+    "100/protein.pdb": "e45d7f723899b20928a6bf97e182b95cfa618a09f8a94efd44e8261085a48965",
+    "100/system.parm7": "664c2c8ffcc36df8c75345f9e796ac8440e9ec9451fe7176938809073a4af61b",
+    "100/system.rst7": "38f0c1c743ca39b1de54447aac9b6b4e511718fb60209761a8cec2fc0b9f3cae"
+  },
+  "relation_to_software": "Generated directly by `anionize-protein run --pdb examples/HSA/1n5u_native_ready.pdb --percentages 25 50 75 100 --formats amber` in v1.0.0."
+}

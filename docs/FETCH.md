@@ -1,13 +1,13 @@
 # Retrieve a structure or sequence
 
-After activating the environment, use `cationize-protein fetch` with a PDB ID,
+After activating the environment, use `anionize-protein fetch` with a PDB ID,
 a UniProt accession or entry name, or both. At least one identifier is required.
 Each example uses a new output directory.
 
 ## PDB only
 
 ```sh
-cationize-protein fetch --pdb 1N5U --output downloaded_pdb
+anionize-protein fetch --pdb 1N5U --output downloaded_pdb
 ```
 
 This saves the deposited coordinates as `1N5U.pdb`, including all supplied
@@ -19,7 +19,7 @@ sequences (`sequence.fasta`, `mature.fasta`) and `disulfides.csv` automatically.
 ## UniProt only
 
 ```sh
-cationize-protein fetch --uniprot P02768 --output downloaded_sequence
+anionize-protein fetch --uniprot P02768 --output downloaded_sequence
 ```
 
 This saves the UniProt record, its canonical sequence, sequence annotations
@@ -31,7 +31,7 @@ automatically.
 ## PDB and UniProt together
 
 ```sh
-cationize-protein fetch --pdb 1N5U --uniprot P02768 --output downloaded
+anionize-protein fetch --pdb 1N5U --uniprot P02768 --output downloaded
 ```
 
 This combines the PDB and UniProt outputs. The identifiers are independent:
@@ -79,8 +79,7 @@ alone does not establish that correspondence. See
 HTTPS uses Python's trusted certificate configuration. If a Python.org macOS
 installation reports `CERTIFICATE_VERIFY_FAILED`, configure its certificates
 using the Python installation instructions or point `SSL_CERT_FILE` to a
-trusted CA bundle. Certificate verification is never disabled. The local HSA
-download check used the macOS bundle `/etc/ssl/cert.pem`.
+trusted CA bundle. Certificate verification is never disabled.
 
 Data sources: [RCSB PDB](https://www.rcsb.org/),
 [RCSB usage policy](https://www.rcsb.org/pages/usage-policy),

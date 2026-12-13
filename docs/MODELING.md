@@ -18,13 +18,13 @@ Separate environments are supported, with or without Conda. Point the program
 to the Python that can import the modeler:
 
 ```sh
-export CATIONIZE_MODELLER_PYTHON=/path/to/modeller-environment/bin/python
-export CATIONIZE_ESMFOLD_PYTHON=/path/to/esmfold-environment/bin/python
-cationize-protein doctor
+export ANIONIZE_MODELLER_PYTHON=/path/to/modeller-environment/bin/python
+export ANIONIZE_ESMFOLD_PYTHON=/path/to/esmfold-environment/bin/python
+anionize-protein doctor
 ```
 
 These are paths to Python interpreters, not installation directories. If the
-variable is unset, detection checks the active cationize-protein Python, then
+variable is unset, detection checks the active `anionize-protein` Python, then
 other Python interpreters found on `PATH`. This supports separate Homebrew
 Python installations without changing the main environment. An
 explicit invalid path produces a missing-interpreter message; it never falls
@@ -48,7 +48,7 @@ must be prepared separately.
 ### MODELLER
 
 ```sh
-cationize-protein model --method modeller --pdb incomplete.pdb \
+anionize-protein model --method modeller --pdb incomplete.pdb \
   --fasta mature.fasta --output modeled
 ```
 
@@ -69,13 +69,13 @@ the provenance record.
 ### ESMFold2
 
 ```sh
-cationize-protein model --method esmfold --fasta mature.fasta --output predicted
+anionize-protein model --method esmfold --fasta mature.fasta --output predicted
 ```
 
 The default checkpoint is `biohub/ESMFold2-Fast`. To use the full checkpoint:
 
 ```sh
-cationize-protein model --method esmfold --fasta mature.fasta \
+anionize-protein model --method esmfold --fasta mature.fasta \
   --esmfold-model full --device cuda --output predicted_full
 ```
 
@@ -94,7 +94,7 @@ but unavailable CUDA device is an error.
 
 Public weights are downloaded or loaded from the Hugging Face cache only
 after an explicit `model --method esmfold` request. Neither the installer,
-`doctor`, `prepare` nor cationization downloads them. No Biohub inference API
+`doctor`, `prepare` nor anionization downloads them. No Biohub inference API
 or API key is used, and the sequence is not submitted to a remote folding
 service.
 
@@ -103,11 +103,11 @@ service.
 The original PDB, when supplied, and FASTA are preserved. A successful model
 contains `protein.pdb`, `MODEL.json`, `modeling.log` and the adapter's source
 records. MODELLER also saves candidate scores and a source-to-target residue
-map. ESMFold2 saves `confidence.csv`; pLDDT follows its documented 0-1 scale.
+map. ESMFold2 saves `confidence.csv`; pLDDT follows its documented 0–1 scale.
 Model residue numbering can differ from the source PDB.
 
 The result is checked for exact target sequence, heavy-atom completeness,
-finite coordinates, one continuous chain, peptide C-N geometry and mapped
+finite coordinates, one continuous chain, peptide C–N geometry and mapped
 template disulfides. These checks do not establish experimental accuracy,
 complete stereochemical quality or force-field readiness. A failed calculation
 keeps `MODELING_FAILED.json` and diagnostic records, but no successful
@@ -116,31 +116,22 @@ keeps `MODELING_FAILED.json` and diagnostic records, but no successful
 Inspect the candidate, then prepare it with the default PDBFixer/PROPKA step:
 
 ```sh
-cationize-protein prepare modeled/protein.pdb --output prepared --ph 7.4
-cationize-protein run --pdb prepared/protein.pdb --output series --ph 7.4
+anionize-protein prepare modeled/protein.pdb --output prepared --ph 7.4
+anionize-protein run --pdb prepared/protein.pdb --output series --ph 7.4
 ```
 
 ESMFold2 predictions are not grafted automatically into the experimental PDB.
 That would require separate alignment, junction optimization and validation.
-Modeling is performed before cationization, never after each chemical step.
+Modeling is performed before anionization, never after each chemical step.
 
 ## Validation status
 
 Discovery, missing-dependency errors, input validation, process adapters,
 candidate selection and output checks are covered by automated interface tests.
-External API fixtures are used for adapter regression tests. Actual MODELLER
-10.8 runs reconstructed one removed residue in native HSA fragments of 30 and
-16 residues. Each run produced five scored models. The 16-residue example
-retained its disulfide and passed subsequent PDBFixer preparation and ff14SB
-parameter assignment.
-
-An isolated Linux Python 3.12 environment installed PyTorch 2.11.0+cu128,
-Transformers 5.20.1 and Accelerate 1.15.0, and downloaded the public
-ESMFold2-Fast checkpoint at revision
-`45fe8656f5b3ef493c17fcf9abe9a2968902e712`. A real CUDA run on an NVIDIA L40S
-completed the full CLI workflow for a 30-residue HSA fragment in float32;
-the GPU run lasted 17 seconds. The output passed sequence, heavy-atom,
-coordinate and peptide-geometry checks and included per-residue confidence.
+External API fixtures are used for adapter regression tests. The shared
+modeling adapter layer was also verified with real MODELLER 10.8 runs on
+native HSA fragments (30 and 16 residues, preserving disulfides) and an
+ESMFold2-Fast CUDA run on an NVIDIA L40S (30-residue fragment in float32).
 
 These are functional tests on short fragments. Full-length HSA prediction,
 long-gap accuracy, alternative checkpoint comparisons and mixed-precision

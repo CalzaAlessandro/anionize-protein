@@ -24,6 +24,7 @@ Companion of [`cationize-protein`](https://github.com/CalzaAlessandro/cationize-
 - [How sites are chosen](#how-sites-are-chosen)
 - [Custom experimental site order (`--site-order`)](#custom-experimental-site-order---site-order)
 - [Parameter library and validation](#parameter-library-and-validation)
+- [Examples and documentation](#examples-and-documentation)
 - [Citation](#citation)
 - [Contributing](#contributing)
 - [Acknowledgements](#acknowledgements)
@@ -207,6 +208,19 @@ and `CE` uses the dedicated `ZC` type (`parameters/anionize_torsions.frcmod`) so
 (`tA`) torsion matches the `wB97XD/6-311++G(d,p)` SMD water profile without altering native
 `PRO`/`HYP` `CT–CT–N–C` parameters. Because `ZC` is distinct from `cationize-protein`'s `JC`,
 both modified-residue libraries can even coexist in the same simulation.
+
+## Examples and documentation
+
+- **585-residue HSA example (`0%–100%`, 60 amine sites, 17 disulfides):**
+  [examples/HSA/README.md](examples/HSA/README.md) (`protein.pdb`, Amber `parm7`/`rst7`, `SITE_ORDER.csv`, `run.toml`, `PROVENANCE.json`).
+- **3-residue quickstart peptide (`Lys–Gly–Lys`):**
+  [docs/QUICKSTART.md](docs/QUICKSTART.md) and [examples/quickstart/README.md](examples/quickstart/README.md).
+- **Guides:** [Installation](docs/INSTALL.md) · [Command reference](docs/REFERENCE.md) ·
+  [PDB preparation](docs/PDB_PREPARATION.md) · [Fetch PDB/UniProt](docs/FETCH.md) ·
+  [Optional modeling](docs/MODELING.md) · [Optional software](docs/OPTIONAL_SOFTWARE.md) ·
+  [Outputs & reuse](docs/OUTPUTS.md) · [Ligand complexes](docs/COMPLEXES.md) ·
+  [Methods](docs/METHODS.md) · [Residue parameters](docs/PARAMETERS.md) ·
+  [Force fields](docs/FORCE_FIELDS.md) · [Validation](docs/VALIDATION.md).
 
 ## Citation
 

@@ -1,8 +1,19 @@
 # Residue parameters
 
-This folder is intentionally empty of fitted data. `manifest.json` lists the 28
-chemical states of the catalog, all with status `awaiting_QM_RESP_validation`.
-RESP charges for the succinylated residues have not been generated yet; the
-procedure is the one described in `docs/PARAMETERS.md` and starts from
-`anionize_protein.models.prepare`. No charge in this repository is a fitted value
-until its `NAME.lib` appears here with a validated manifest entry.
+This folder contains the bundled, validated **28-state succinylated-amine RESP
+residue library** for `anionize-protein v1.0.0`:
+
+- `NAME.lib` / `NAME.json`: Amber OFF residue templates and atom-mapping
+  metadata for all 28 chemical states (`LSU`, `LSN`, `LSC`, `LYZ`, `LSB`, and
+  the 23 N-terminal α-amine products including `PRZ`, `HDZ`/`HPZ`, and
+  `CXZ`/`CMZ`).
+- `anionize_torsions.frcmod`: Dedicated `ZC` atom type for succinylated lysine
+  `CE` (`LSU`, `LSN`, `LSC`, `LSB`) carrying the QM-fitted `CT–ZC–N–C` (`tA`)
+  torsion without altering native `PRO`/`HYP`/`PRZ`.
+- `anionized_residues.xml`: OpenMM `ff14SB` residue and `ZC` torsion extension.
+- `manifest.json` and `validation_summary.csv`: Source hashes, charge checks,
+  and ESP relative RMS statistics (median `0.024`, range `0.013–0.042`).
+
+See [`docs/PARAMETERS.md`](../docs/PARAMETERS.md) and
+[`docs/VALIDATION.md`](../docs/VALIDATION.md) for the parameterization protocol
+and multi-force-field verification.

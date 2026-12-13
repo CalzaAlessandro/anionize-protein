@@ -1,7 +1,8 @@
 # Quickstart
 
-Amidate the three carboxyl groups of the bundled Asp–Glu–Leu reference peptide.
-From the repository root, create a Python 3.12 environment and install the package:
+Succinylate the three primary amine groups of the bundled Lys–Gly–Lys reference
+peptide (two lysine side chains and the free amino terminus). From the
+repository root, create a Python 3.12 environment and install the package:
 
 ```bash
 python3.12 -m venv .venv
@@ -11,26 +12,27 @@ python examples/quickstart/run_quickstart.py --output-dir work/quickstart
 ```
 
 The script checks [`reference_peptide.pdb`](../examples/pdb_checks/reference_peptide.pdb),
-runs progressive amidation and checks the exported files. It uses OpenMM
-minimization and the analytical screened-Coulomb solver. Separate APBS, Amber
-and GROMACS installations are unnecessary for this example.
+runs progressive succinylation with the bundled 28-state RESP residue library
+and checks the exported files. It uses OpenMM GBn2 minimization and
+accessibility ranking (`accessible-volume-v1`). Separate Amber and GROMACS
+installations are unnecessary for this example.
 
 To run the two commands directly:
 
 ```bash
-cationize-protein check examples/pdb_checks/reference_peptide.pdb
-cationize-protein run --pdb examples/pdb_checks/reference_peptide.pdb --output work/peptide_cationized --engine openmm --solver coulomb --force-field ff14SB --formats amber openmm gromacs
+anionize-protein check examples/pdb_checks/reference_peptide.pdb
+anionize-protein run --pdb examples/pdb_checks/reference_peptide.pdb --output work/peptide_anionized --engine openmm --force-field ff14SB --formats amber openmm gromacs
 ```
 
 Expected results:
 
-| Checkpoint | Amidated groups | Atoms | Formal charge |
+| Checkpoint | Succinylated amines | Atoms | Formal charge |
 |---|---:|---:|---:|
-| `0/` | 0 | 46 | −2 e |
-| `25/` | 1 | 57 | 0 e |
-| `50/` | 2 | 68 | +2 e |
-| `75/` | 2 | 68 | +2 e |
-| `100/` | 3 | 79 | +4 e |
+| `0/` | 0 | 54 | +2 e |
+| `25/` | 1 | 63 | 0 e |
+| `50/` | 2 | 72 | −2 e |
+| `75/` | 2 | 72 | −2 e |
+| `100/` | 3 | 81 | −4 e |
 
 Three groups cannot represent every percentage exactly. The 50% and 75%
 checkpoints therefore contain the same chemical state.
@@ -41,5 +43,5 @@ and `system.top`, `system.gro`, `protein.itp` and `forcefield.itp` (GROMACS).
 `RUN.json` records the settings and modification history.
 
 This peptide checks the software workflow. It does not validate protein
-structures, amidation kinetics or force-field transferability. See the
+structures, succinylation kinetics or force-field transferability. See the
 [validation notes](VALIDATION.md) before running a scientific study.

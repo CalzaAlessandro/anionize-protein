@@ -1,7 +1,7 @@
 """Run a minimal, self-contained anionize-protein preflight check and progressive anionization.
 
-Uses OpenMM; does not require APBS, Amber, or GROMACS installations. The run needs a
-validated residue library: the bundled one once it exists, or one given with --parameters.
+Uses OpenMM and the bundled 28-state RESP residue library; does not require
+Amber or GROMACS installations (pass --parameters to override the library).
 """
 from __future__ import annotations
 

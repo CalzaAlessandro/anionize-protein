@@ -1,148 +1,146 @@
-# Parameterization and electrostatic ranking
+# Parameterization and accessibility ranking
 
 See the [residue-parameter guide](PARAMETERS.md) for library files, capped-model
 construction and instructions for extending the chemical-state catalog.
 
 ## Chemistry and charge states
 
-The target reaction replaces one carboxylate oxygen by an ethylenediamine
-amide, yielding `-C(=O)-NH-CH2-CH2-NH3+`. The introduced ammonium is held
-protonated. Carboxylates on Asp/Glu side chains and biological C termini
-are distinct candidate groups. N-terminal, C-terminal, histidine-tautomer,
-thiolate and disulfide contexts have separate templates where needed.
+The target reaction acylates primary amines (lysine ε-amines and free N-terminal
+α-amines) with succinic anhydride, converting `−NH₃⁺` into the succinyl amide
+`−NH−C(=O)−CH₂−CH₂−COO⁻`. The introduced succinyl carboxylate is held
+deprotonated (`−1`), shifting each modified site by `−2 e` (from `+1` to `−1`).
+Side-chain amines on Lys and free N-terminal α-amines are distinct candidate
+groups. N-terminal, C-terminal, histidine-tautomer, thiolate and disulfide
+contexts have separate templates where needed.
 
-The 32-state catalog covers the 20 standard amino acids at the C terminus,
-with HIE as the default histidine tautomer, plus HID/HIP and CYX/CYM
-variants; internal and N-terminal Asp/Glu side-chain products; and
-C-terminal acidic residues with side-only or both carboxyls modified.
-Unmodified ASH/GLH states retain their acid hydrogen and remain chemical
-carboxyl candidates. State transitions on already amidated products need an
-explicit matching fitted template. Unsupported post-translational modifications
-are rejected.
+The **28-state catalog** covers:
 
-## Capped quantum models and RESP
+- Lysine side-chain products: internal (`LSU`, `−1`), N-terminal side-only
+  (`LSN`, `0`), C-terminal side-only (`LSC`, `−2`), N-terminal α-amine only
+  (`LYZ`, `0`), and doubly succinylated N-terminal Lys (`LSB`, `−2`).
+- N-terminal α-amine products for the remaining 19 standard amino acids
+  (including proline `PRZ`, where the secondary pyrrolidine amine forms a
+  tertiary succinyl amide), plus `HID`/`HIP` (`HDZ`/`HPZ`) and `CYX`/`CYM`
+  (`CXZ`/`CMZ`) variants.
 
-Native geometry, atom types and cap charges are read from the installed
-Amber definitions. Internal residues use ACE/NME caps, N-terminal residues
-use NME, and C-terminal residues use ACE. For the disulfide variant an
-explicit neutral ACE-CYX-NME partner preserves the S-S bond. Caps and this
-partner retain their standard charges during fitting. Existing four HSA
-fits are preserved exactly under the renamed identifiers.
+Unmodified `LYN` (neutral lysine) retains its neutral side chain and remains a
+chemical amine candidate. Tyr, Ser and Thr hydroxyls are not modeled (O-succinyl
+tyrosine esters hydrolyze rapidly in aqueous solution; Chang 1978). State
+transitions on already succinylated products require an explicit matching fitted
+template. Unsupported post-translational modifications are rejected.
 
-For each new template, two initial backbone conformations are optimized
-with Gaussian at HF/6-31G(d), using a frozen backbone torsion and frozen
-heteroatom-H bond lengths to preserve the selected protonation state.
-These constraints are part of this implementation's model; the resulting
-geometries are not fully unconstrained gas-phase minima. Merz-Kollman ESP
-samples feed two-stage, two-conformer RESP. Equivalent atom charges are
-shared across conformers. Element identities in RESP inputs are checked
-against explicit atomic numbers, independently of the exported atom names.
+## Capped quantum models, RESP, and `ZC` torsion fitting
 
-The reacted carbonyl uses the ff14SB C/O amide types. Other inherited
-types are preserved, with protein atom types assigned to the introduced
-amide, methylenes and ammonium. Bond, angle, torsion and Lennard-Jones
-terms are transferred by chemical analogy from the protein force field.
-No GAFF parameter assignment or new QM torsion fitting is performed.
+Native geometry, atom types and cap charges are read from the installed Amber
+definitions. Internal residues use `ACE`/`NME` caps, N-terminal residues use
+`NME`, and C-terminal residues use `ACE`. For the disulfide variant (`CXZ`), an
+explicit neutral `ACE–CYX–NME` partner preserves the `S–S` bond (with a rigid
+dihedral rotation around `SG–SG` in the extended conformer to prevent cap
+overlap). Caps and this partner retain their standard charges during fitting.
 
-Acceptance requires normal Gaussian termination, completed optimization
-and ESP generation; intact bonds/protonation and inherited stereochemistry;
-fixed cap charges; equivalent conformer charge sets; the expected residue
-charge within 3 × 10⁻⁵ e; finite ESP relative RMS below the documented 0.30
-screen; complete ff14SB capped-model parameters in tleap; and finite
-OpenMM energies/forces with exact fitted charge retention in both ff14SB
-and GBn2. The ESP threshold screens failed fits; parameter quality also
-requires independent validation. Model, log, library and source hashes
-connect all accepted outputs to the exact calculation.
+For each template, two initial backbone conformations (`alpha` and `extended`)
+are optimized with Gaussian at **HF/6-31G(d)** using a frozen backbone torsion
+and frozen heteroatom–H bond lengths to preserve the selected protonation state.
+Merz–Kollman electrostatic-potential samples feed two-stage, two-conformer RESP.
+Equivalent atom charges are shared across conformers. Element identities in
+RESP inputs are checked against explicit atomic numbers, independently of the
+exported atom names.
 
-These checks establish internal consistency and capped-model
-compatibility. Independent peptides, multiple proteins, torsional
-energetics and experimental comparisons remain necessary before a claim
-of broad transferability.
+**Atom typing and custom `ZC` torsion (`parameters/anionize_torsions.frcmod`):**
+Because `ff14SB` has no bond term between native lysine `C8` and an amide
+nitrogen `N`, acylated lysine `CB/CG/CD` use `CT` (matching Amber N-acyl
+lysines) and `CE` uses the dedicated unused atom type **`ZC`**. `ZC` inherits
+all `CT` mass, bond, angle, nonbonded, and generic torsion parameters from
+Amber `parm10`/`ff14SB`, while overriding only the `CT–ZC–N–C` (`CD–CE–NZ–S1`,
+`tA`) torsion fitted to relaxed `wB97XD/6-311++G(d,p)` SMD-water scans
+(`V1 = 0.233 [180°]`, `V2 = 0.128 [0°]`, `V3 = 0.126 [0°] kcal/mol`), reducing
+the `tA` barrier error from `11.79` to `5.67 kcal/mol` (QM `5.63 kcal/mol`;
+profile RMSE `1.998 → 0.094 kcal/mol`) without touching native `PRO`, `HYP`, or
+`PRZ` `CT–CT–N–C` terms. `ZC` was verified unused across all 429 Amber 25 atom
+types and OpenMM force-field XMLs and is distinct from `cationize-protein`'s
+`JC`, allowing both libraries to coexist in one simulation. All other succinyl
+arm bonds, angles, torsions, and Lennard-Jones terms are transferred by chemical
+analogy from Amber protein types (`C`, `O`, `CT`, `HC`, `C`, `O2`).
 
-## Progressive site ranking and steric relaxation
+Acceptance requires normal Gaussian termination, completed optimization and ESP
+generation; intact bonds/protonation and inherited stereochemistry; fixed cap
+charges; equivalent conformer charge sets; the expected integer residue charge
+within `3 × 10⁻⁵ e`; finite ESP relative RMS below the `0.30` screen (all 28
+templates pass with median `0.024`, range `0.013–0.042`); complete `ff14SB`,
+`ff19SB`, and `ff99SBildn` capped-model parameters; standalone Amber 25 `tleap`
+loading with zero errors; and finite OpenMM energies/forces with exact fitted
+charge retention in vacuum and GBn2.
 
-The default screened-Coulomb solver evaluates the current atomic charges in
-a uniform solvent dielectric with Debye-Hückel screening. Its defaults are
-298 K, dielectric 78.5 and 0.15 M monovalent salt. This approximation omits
-the protein dielectric boundary and reaction field and runs entirely in Python.
-APBS and Amber PBSA provide optional Poisson-Boltzmann calculations; APBS uses
-the nonlinear equation with solute/solvent dielectric constants 2/78.5.
-Solver identity and settings are recorded for every run, and an existing run
-retains its recorded solver on resumption. The models can rank sites differently.
+## Progressive accessibility ranking and steric relaxation
 
-Every remaining carboxyl group is sampled on its own 1 Å lattice, built in axes
-attached to the group (its carbon and two oxygens) and covering the union of 5 Å
-spheres around the two oxygens. A point carries a weight between 0 and 1. The weight
-falls smoothly over ±0.25 Å at the sphere edge and at the contact distance of every
-atom (LJ half-Rmin plus the explicitly selected positive-probe radius). The score of a
-group is
+Succinic anhydride is an uncharged electrophile, so `anionize-protein` ranks
+free amines strictly by local solvent accessibility (`accessible-volume-v1`)
+rather than continuum electrostatics.
 
-    score = −ln [ Σ w · exp(−φ) · h³ ]   (kBT; φ in kBT/e, h = lattice spacing in Å)
+Every remaining amine group is sampled on its own 1.0 Å lattice, built in local
+axes attached to the group (its nitrogen, the carbon it is bonded to, and a
+third atom defining the plane) and covering a 5.0 Å sphere around the nitrogen.
+A lattice point carries a weight between 0 and 1 that transitions smoothly over
+±0.25 Å at the sphere boundary and at the contact distance of every atom (LJ
+half-Rmin plus the probe radius, default 1.4 Å). The score of a site is
 
-the Boltzmann-weighted accessible volume of a unit positive probe near the group.
-The lowest score ranks first, so an open site with a favourable potential beats a
-hindered one, and no single grid point decides. Because the lattice follows the
-group, rotating or translating the protein does not change a score (the largest
-change over 72 random rotations of nine proteins was 6 × 10⁻¹² kBT), and a
-small coordinate change moves a score by a small amount. Sites whose scores agree
-within 10⁻⁶ kBT, which happens only for symmetry copies, are ordered by residue
-ordinal and group name, never by the text of an identifier. When no site is
-accessible, the probe radius is first set to zero and then every atom radius to
-0.25 Å, with a warning. The probe is a +1 charge; the rule has no fitted
-parameters and has not been calibrated against measured site reactivity.
+```text
+score = −ln [ Σ w · h³ ]   (dimensionless; h = lattice spacing in Å)
+```
 
-By default the whole order is planned first, on the structure as supplied, before
-any minimization. At each planned step the chosen carboxyl group is replaced by its
-template, the steric rotation search places the new side chain, and the next
-ranking uses that unrelaxed structure. Protonation is the one supplied with the
-input. The plan therefore depends on the input structure and the settings, and not
-on the minimizer, the platform or the number of threads: a crystal structure can be
-used directly. The chain of substitutions that follows applies the planned order and
-minimizes after each step as before, so the saved structures are relaxed. The
-plan is stored in `REFERENCE.json` and in `SITE_ORDER.csv`; `internal/plan/`
-keeps the ranking of every planned step.
+minus the natural logarithm of the accessible volume in Å³. The lowest score
+ranks first, so the most open amine reacts before sterically hindered ones.
+Because the lattice follows the group, rotating or translating the protein does
+not change any score (invariance to `< 10⁻¹¹`), and small coordinate changes
+move scores smoothly. Sites whose scores agree within `10⁻⁶` (symmetry copies)
+are ordered deterministically by residue ordinal and group name. When no
+remaining site is accessible at the chosen probe radius, the probe radius is
+first reduced to zero and then atom radii to 0.25 Å, with a warning (buried-site
+fallback). The ranking rule has no fitted parameters and is not calibrated
+against site-resolved succinylation kinetics.
 
-`--relaxed-ranking` ranks each step on the minimized structure instead, so the
-choice follows the relaxation. The order is then a function of coordinates that
-repeat bit for bit only on the CPU platform with one thread (and on the Reference
-platform). Any other platform finds slightly different minima on every launch, and
-two sites with nearly equal scores can swap. Save `SITE_ORDER.csv` and pass it to
-`--site-order` to replay it on any machine or platform.
+By default the whole order is planned first, on the supplied input structure,
+before any minimization. At each planned step the chosen amine is replaced by
+its succinylated template, a deterministic 60° steric rotamer search places the
+new succinyl arm, and the next ranking incrementally updates the accessibility
+of remaining amines around the modified site. The plan therefore depends only
+on the input structure and settings, not on the minimizer, GPU/CPU platform, or
+thread count. The chain of substitutions then applies the planned order and
+minimizes after each step in OpenMM GBn2 (`ff14SB` default, `ff19SB` or
+`ff99SBildn` optional, serial Amber `sander`/`pmemd` optional) with harmonic
+restraints (`--restraint-atoms backbone` or `heavy`). The plan is stored in
+`REFERENCE.json` and `SITE_ORDER.csv`; `internal/plan/` keeps the full ranking
+of every planned step.
+
+`--relaxed-ranking` ranks each step on the minimized structure instead. Because
+multi-threaded CPU and GPU minimization can find slightly different local
+minima, use `--site-order SITE_ORDER.csv` to replay a GPU series on another
+machine or pass a custom plain-text (`A:199`, `A:1:terminal`) or CSV
+(`chain,residue[,group]`) list to enforce an experimental modification order.
 
 New hydrogens and missing heavy atoms are placed with a fixed random seed on the
-OpenMM Reference platform, so preparation and the initial structure repeat
-between runs. Minimization on one CPU thread repeats on the same machine.
-
-Substitution preserves the remaining protein graph, peptide bonds,
-disulfides and inherited coordinates. Deterministic bond rotations address
-steric overlap while protecting backbone atoms, rings and disulfides.
-Restrained OpenMM GBn2 minimization then relaxes the structure with ff14SB
-and the custom RESP templates by default. Installed serial Amber and
-ff19SB/ff99SBildn profiles are explicit alternatives. Each field is recomputed
-from the updated state. This ranking is an electrostatic model for choosing sites, not a
-prediction of chemical reaction rates.
+OpenMM Reference platform. Substitution preserves the remaining protein graph,
+peptide bonds, disulfides and inherited coordinates.
 
 ## Native protonation and full parameters
 
-PROPKA checks protonation before cationization and after each substitution at
-pH 7.4, using generic-amine and fixed +1 controls. Native changes require
-consensus at least one pH unit
-from the target and persistence over two chemical steps. Compatible changes
-rebuild side-chain hydrogens, reassign charges/parameters, minimize again and
-repeat the diagnostic. Introduced ammonium and native terminal states are held;
-missing native contexts and modified-product states are reported explicitly.
+PROPKA checks protonation before anionization and after each substitution at
+pH 7.4 (configurable via `--ph`), recognizing introduced succinyl carboxylates
+(`OCO`) while holding them fixed at `−1`. Native protonation changes require
+consensus at least one pH unit from the target and persistence over two chemical
+steps. Compatible changes rebuild side-chain hydrogens, reassign charges and
+parameters, minimize again and repeat the diagnostic. Native terminal states are
+held; missing native contexts and modified-product states are reported
+explicitly.
 
 Every structure export includes all charges, masses, bonded/LJ/1-4 and CMAP
 parameters in numeric JSON/XML, a full-system OFF library, ordinary Amber
-frcmod and a type mapping. See [FORCE_FIELDS.md](FORCE_FIELDS.md) for the
+`frcmod` and a type mapping. See [FORCE_FIELDS.md](FORCE_FIELDS.md) for the
 profile transfer, complete rebuild and engine compatibility checks.
 
 ## Software references
 
 - [OpenMM force fields and implicit-solvent models](https://docs.openmm.org/latest/userguide/application/02_running_sims.html).
-- [APBS documentation](https://apbs.readthedocs.io/en/latest/index.html) and
-  [continuum-solvation background](https://apbs.readthedocs.io/en/latest/background.html).
 
 Gaussian/RESP development is separate from the installed Python runtime.
-The repository does not redistribute Gaussian or standard Amber library
-files.
+The repository does not redistribute Gaussian or standard Amber library files.

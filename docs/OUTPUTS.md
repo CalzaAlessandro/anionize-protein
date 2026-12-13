@@ -3,15 +3,15 @@
 ## Directory layout
 
 ```text
-cationized_series/
-  residue_templates/          individual residue OFF libraries and metadata
-  0/                         native baseline
-  25/                        one requested percentage (same layout below)
+anionized_series/
+  residue_templates/          individual residue OFF libraries, ZC frcmod, and metadata
+  0/                          native baseline
+  25/                         one requested percentage (same layout below)
     protein.pdb
     system.xml
     state.json
     STAGE_COMPLETE.json
-    protonation/             PROPKA results and decisions
+    protonation/              PROPKA results and decisions
     exports/
       protein.pdb
       system.parm7
@@ -34,8 +34,9 @@ cationized_series/
   50/
   75/
   100/
-  internal/                  per-step minimization, fields and restart evidence
-  SITE_ORDER.csv             carboxyl group chosen at every step
+  internal/                   per-step minimization, accessibility rankings and restart evidence
+  SITE_ORDER.csv              amine group chosen at every step
+  run.toml                    portable resolved configuration
   RUN.json
   REFERENCE.json
   RUN_COMPLETE.json
@@ -58,8 +59,9 @@ PDB and ordinary GRO coordinates have finite decimal precision; `state.json`
 and the compact numeric parameter bundle retain full double precision.
 Checkpoints write compact JSON, collapse duplicate Amber dihedral types in
 `system.parm7`, deduplicate PROPKA `mapping.json` (reusing the standard PROPKA
-control at 0 introduced amines), and hardlink verified artifacts between
-`internal/` and each published stage directory when on the same filesystem.
+control at 0 introduced succinyl carboxylates), and hardlink verified artifacts
+between `internal/` and each published stage directory when on the same
+filesystem.
 
 Amber uses `system.parm7` and `system.rst7`; no original leaprc is needed to
 read them. OpenMM uses `system.xml` with the supplied coordinates. GROMACS uses
@@ -101,10 +103,10 @@ parameters. Subsequent complex preparation must preserve protein chemistry
 and resolve any naming or atom-type conflicts. A modified PDB alone is not a
 force field. No ligand-combination utility is included.
 
-An ordinary frcmod does not contain CMAP. Preserve ff19SB through its complete
+An ordinary frcmod does not contain CMAP. Preserve `ff19SB` through its complete
 numeric topology or `system.xml`/`PARAMETERS.json`; `rebuild.py` reconstructs
 Amber files without losing CMAP. Direct LEaP rebuilding is provided for systems
-without CMAP. An unmodified loadPDB workflow cannot be assumed to reconstruct
+without CMAP. An unmodified `loadPDB` workflow cannot be assumed to reconstruct
 every custom CMAP context.
 
 The fitted residue templates distributed with the package are distinct from
@@ -113,7 +115,7 @@ the per-system OFF export. Format conversion never refits their charge sets.
 ## Settings and intermediate steps
 
 `run.toml` at the root of the series holds the resolved settings using portable
-relative paths when nearby; `cationize-protein run --config series/run.toml`
+relative paths when nearby; `anionize-protein run --config series/run.toml`
 resumes the same run (and explicit CLI flags such as `--no-relaxed-ranking`
 override saved values). Intermediate substitutions under `internal/steps/` keep
 their structures and audits. Parameter exports are written only for steps that
@@ -122,27 +124,33 @@ match a requested percentage unless `--export-every-step` is set.
 ## Site order
 
 `SITE_ORDER.csv` lists one row per substitution: step, site identifier, chain,
-residue number and name, group (`side` or `terminal`), score in kBT, the gap to
-the next best score, the number of sites tied at the best score, and whether the
-step replayed a saved order. Scores are those of the unrelaxed plan by default. It is rewritten after every committed step. Pass it
-to `--site-order` to repeat the same series on another machine or platform; the
-file may stop early, and later steps then follow the ranking rule.
-`internal/plan/*/ranking.json` holds the full ranking of every planned step, and `internal/steps/*/ranking.json` the ranking of steps taken with `--relaxed-ranking`.
+residue number and name, group (`side` or `terminal`), score (`−ln V_acc`),
+the gap to the next best score, the number of sites tied at the best score, and
+whether the step replayed a saved order. Scores are those of the unrelaxed plan
+by default. It is rewritten after every committed step. Pass it to
+`--site-order` to repeat the same series on another machine or platform (or pass
+a custom plain-text / CSV site list for experimental orders); the file may stop
+early, and later steps then follow the accessibility ranking rule.
+`internal/plan/*/ranking.json` holds the full ranking of every planned step, and
+`internal/steps/*/ranking.json` the ranking of steps taken with
+`--relaxed-ranking`.
 
 ## Individual residue libraries
 
 Every run copies the validated custom library once into `residue_templates/`
-at the root of the series. For example, `residue_templates/ASC.lib` contains
-one internal Asp product; `ASX.lib` is its N-terminal form. All 32 accepted
-templates are copied with their original bytes, metadata and source hashes.
-These `.lib` files use Amber OFF format; `.off` is an alternative filename
-extension for the same format.
+at the root of the series. For example, `residue_templates/LSU.lib` contains
+one internal succinylated Lys product; `ASZ.lib` is the N-terminal succinylated
+Asp product. All 28 accepted templates plus `anionize_torsions.frcmod` are
+copied with their original bytes, metadata and source hashes. These `.lib`
+files use Amber OFF format; `.off` is an alternative filename extension for the
+same format.
 
 The source copies are also in `parameters/` in the repository, or
-`share/cationize-protein/parameters/` inside an installed environment.
+`share/anionize-protein/parameters/` inside an installed environment.
 
-Individual templates use their original Amber type names and require a
+Individual templates use their original Amber type names (including `ZC` on
+succinylated lysine `CE`, supplied by `anionize_torsions.frcmod`) and require a
 compatible force field. They are separate from the complete `protein.lib`
 and its remapped, system-specific `parameters.frcmod`. The latter files must
-be used together with their printed type map. The ff19SB CMAP information
+be used together with their printed type map. The `ff19SB` CMAP information
 remains in the numerical topology and XML/JSON bundle.

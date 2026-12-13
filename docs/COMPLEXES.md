@@ -1,7 +1,7 @@
 # Add a noncovalent ligand
 
-Use one cationization checkpoint and a ligand that already has validated
-force-field parameters. This example uses ff14SB. Protein and ligand must
+Use one anionization checkpoint and a ligand that already has validated
+force-field parameters. This example uses `ff14SB`. Protein and ligand must
 share the intended binding pose, coordinate frame and units. Within each
 component, coordinates must follow its topology's atom order. A ligand PDB
 provides coordinates and atom names; it does not supply charges, atom types
@@ -19,7 +19,7 @@ additional bonded models.
 | `series/25/exports/protein.pdb` | Protein coordinates and actual modified-residue names; use it to inspect the ligand pose. |
 | `system.parm7` + `system.rst7` | Fully parameterized Amber protein and matching coordinates. |
 | `protein.lib` + `parameters.frcmod` + `rebuild.in` | System-specific Amber OFF unit, ordinary parameters and atom-type declarations for rebuilding this whole protein. |
-| `residue_templates/ASC.lib`, `GLC.lib`, etc. | Individual fitted residue templates for building a protein with matching chemical and terminal states. |
+| `residue_templates/LSU.lib`, `ASZ.lib`, `anionize_torsions.frcmod`, etc. | Individual fitted residue templates and custom `ZC` torsion parameters for building a protein with matching chemical and terminal states. |
 | `forcefield.itp` | Exported GROMACS global defaults, protein atom types and any CMAP maps. |
 | `protein.itp` | Exported GROMACS molecule definition, atoms and intramolecular interactions. |
 
@@ -62,7 +62,7 @@ quit
 Run `tleap -s -f complex.in` in that directory. Inspect `tleap.log` and resolve
 missing parameters, type conflicts and unexpected close contacts. LEaP's
 `combine` retains component coordinates and existing bonds; it adds no
-protein-ligand bond.
+protein–ligand bond.
 This recipe uses the protein coordinates stored in `protein.lib`. If you
 move the protein during ligand placement, update its coordinate inputs in
 the matching atom order before assembly. Opening another PDB does not update
@@ -71,7 +71,7 @@ explains loading MOL2/OFF libraries, additional parameters and checking units;
 the [Amber reference manuals](https://ambermd.org/Manuals.php) document LEaP's
 `combine` command.
 
-This LEaP recipe applies to an ff14SB export without CMAP. For ff19SB,
+This LEaP recipe applies to an `ff14SB` export without CMAP. For `ff19SB`,
 ordinary `.lib`/`.frcmod` reconstruction omits CMAP. Its `rebuild.in` therefore
 directs you to the supplied `rebuild.py`; do not replace that guard with
 the commands above. Use the existing `system.parm7`/`system.rst7` in the
@@ -87,7 +87,7 @@ use a compatible Amber nonbonded model and 1-4 treatment. This script does
 not fit ligand parameters or place the ligand.
 
 Save this as `make_complex.py` in a new directory with those four files,
-activate the cationize-protein environment, and run `python make_complex.py`:
+activate the `anionize-protein` environment, and run `python make_complex.py`:
 
 ```python
 import copy
@@ -149,7 +149,7 @@ in `ligand.itp`. The include order is:
 #include "ligand.itp"
 
 [ system ]
-Cationized protein with ligand
+Anionized protein with ligand
 
 [ molecules ]
 system  1
@@ -177,7 +177,7 @@ explains global directive placement.
 Check atom count and order, total charge, ligand identity and pose, modified
 residues, and the protein bond graph against the original components.
 Retain every original disulfide; the supplied HSA series has 17. Check CMAP
-counts for ff19SB. For GROMACS, preprocess with your chosen, reviewed MDP:
+counts for `ff19SB`. For GROMACS, preprocess with your chosen, reviewed MDP:
 
 ```sh
 gmx grompp -f your_protocol.mdp -c complex.gro -p complex.top \

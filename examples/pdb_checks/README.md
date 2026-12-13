@@ -31,8 +31,8 @@ anionize-protein run \
 
 It exits with an error and does not create `rejected_example`.
 
-An optional complete small-peptide demonstration needs a validated residue
-library (see `parameters/README.md`; none is bundled yet):
+A complete small-peptide demonstration using the bundled 28-state RESP residue
+library (`parameters/`):
 
 ```sh
 anionize-protein run \
