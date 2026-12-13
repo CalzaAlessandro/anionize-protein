@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "anionize-protein"
-version = "0.1.0"
+version = "1.0.0"
 description = "Progressive accessibility-guided protein amine succinylation"
 readme = "README.md"
 license = "Apache-2.0"
@@ -44,5 +44,5 @@ parameterization = ["rdkit"]
 where = ["src"]
 
 [tool.setuptools.data-files]
-"share/anionize-protein/parameters" = ["parameters/*.lib", "parameters/*.json", "parameters/*.xml", "parameters/*.csv"]
+"share/anionize-protein/parameters" = ["parameters/*.lib", "parameters/*.json", "parameters/*.xml", "parameters/*.csv", "parameters/*.frcmod"]
 "share/anionize-protein/parameters/provenance" = ["parameters/provenance/*.py"]

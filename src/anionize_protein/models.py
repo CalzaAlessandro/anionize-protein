@@ -72,7 +72,7 @@ def build(spec,units):
   # nitrogen, so an acylated lysine chain takes CT, as an N-acyl lysine does in Amber.
   if nitrogen=='NZ':
     for cname in ('CB','CG','CD','CE'):
-      if atoms[central[cname]]['amber_type']=='C8':atoms[central[cname]]['amber_type']='CT'
+      if atoms[central[cname]]['amber_type']=='C8':atoms[central[cname]]['amber_type']='ZC' if cname=='CE' else 'CT'
   # Hydrogens on a carbon bonded to the reacted nitrogen lose the HP type of a charged
   # neighbour and take H1, the type used for a carbon bearing one electron-withdrawing group.
   for c in [j for a_,b_ in edges for i,j in ((a_,b_),(b_,a_)) if i==n and atoms[j]['atomic_number']==6]:

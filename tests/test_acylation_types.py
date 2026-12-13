@@ -73,8 +73,9 @@ class CappedModels(unittest.TestCase):
         self.assertEqual(atoms['HZ1']['amber_type'], 'H')
         self.assertNotIn('HZ2', atoms)
         self.assertNotIn('HZ3', atoms)
-        for name in ('CB', 'CG', 'CD', 'CE'):
+        for name in ('CB', 'CG', 'CD'):
             self.assertEqual(atoms[name]['amber_type'], 'CT')
+        self.assertEqual(atoms['CE']['amber_type'], 'ZC')
         self.assertEqual(atoms['HE2']['amber_type'], 'H1')
         self.assertEqual({atoms[f'S{i}']['name'] for i in range(1, 8)}, {f'S{i}' for i in range(1, 8)})
 
