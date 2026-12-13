@@ -12,7 +12,7 @@ Companion of [`cationize-protein`](https://github.com/CalzaAlessandro/cationize-
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner_dark.webp">
-  <img src="docs/images/banner.webp" width="100%" alt="Illustration of progressive protein anionization with explicit succinyl-amide side chains and schematic charge sites">
+  <img src="docs/images/banner.webp" width="100%" alt="Illustration of progressive protein anionization showing surface charge sites shifting from positive (+) to negative (−)">
 </picture>
 
 > **Status: code complete and tested; residue parameter library in final QM/RESP validation.**
